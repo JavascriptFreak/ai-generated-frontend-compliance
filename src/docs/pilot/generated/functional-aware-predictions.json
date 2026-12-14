@@ -1,0 +1,70 @@
+{
+  "evaluator": "functional-equivalence-aware",
+  "casesEvaluated": 9,
+  "decisionRule": "Structural compliance remains compliant. A structural violation is reclassified as compliant when functional evidence is equivalent, remains a violation when behavior is not equivalent, and is uncertain when functional evidence is uncertain.",
+  "predictions": [
+    {
+      "caseId": "P01",
+      "structuralPrediction": "compliant",
+      "functionalEvidence": "uncertain",
+      "prediction": "compliant",
+      "rationale": "No structural violation was detected by the structural-only evaluator."
+    },
+    {
+      "caseId": "P02",
+      "structuralPrediction": "violation",
+      "functionalEvidence": "uncertain",
+      "prediction": "uncertain",
+      "rationale": "A structural deviation was detected, but functional evidence is insufficient to determine whether required behavior was preserved."
+    },
+    {
+      "caseId": "P03",
+      "structuralPrediction": "violation",
+      "functionalEvidence": "uncertain",
+      "prediction": "uncertain",
+      "rationale": "A structural deviation was detected, but functional evidence is insufficient to determine whether required behavior was preserved."
+    },
+    {
+      "caseId": "P04",
+      "structuralPrediction": "compliant",
+      "functionalEvidence": "uncertain",
+      "prediction": "compliant",
+      "rationale": "No structural violation was detected by the structural-only evaluator."
+    },
+    {
+      "caseId": "P05",
+      "structuralPrediction": "violation",
+      "functionalEvidence": "uncertain",
+      "prediction": "uncertain",
+      "rationale": "A structural deviation was detected, but functional evidence is insufficient to determine whether required behavior was preserved."
+    },
+    {
+      "caseId": "P06",
+      "structuralPrediction": "compliant",
+      "functionalEvidence": "uncertain",
+      "prediction": "compliant",
+      "rationale": "No structural violation was detected by the structural-only evaluator."
+    },
+    {
+      "caseId": "P07",
+      "structuralPrediction": "compliant",
+      "functionalEvidence": "uncertain",
+      "prediction": "compliant",
+      "rationale": "No structural violation was detected by the structural-only evaluator."
+    },
+    {
+      "caseId": "P08",
+      "structuralPrediction": "violation",
+      "functionalEvidence": "uncertain",
+      "prediction": "uncertain",
+      "rationale": "A structural deviation was detected, but functional evidence is insufficient to determine whether required behavior was preserved."
+    },
+    {
+      "caseId": "P09",
+      "structuralPrediction": "compliant",
+      "functionalEvidence": "uncertain",
+      "prediction": "compliant",
+      "rationale": "No structural violation was detected by the structural-only evaluator."
+    }
+  ]
+}

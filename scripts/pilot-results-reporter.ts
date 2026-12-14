@@ -38,18 +38,51 @@ function relativePath(filePath: string): string {
   return path.relative(ROOT, filePath).split(path.sep).join("/");
 }
 
-function findCaseId(title: string): string | null {
-  // Supports P01, P01 Button, and test titles containing P01.
-  const match = title.match(/\bP0[1-9]\b/i);
-  if (match) return match[0].toUpperCase();
+// function findCaseId(title: string): string | null {
+//   // Supports P01, P01 Button, and test titles containing P01.
+//   const match = title.match(/\bP0[1-9]\b/i);
+//   if (match) return match[0].toUpperCase();
 
-  // Supports existing filenames such as p01-button.spec.ts.
-  const fileMatch = title.match(/\bp0([1-9])[-_.]/i);
-  if (fileMatch) return `P0${fileMatch[1]}`;
+//   // Supports existing filenames such as p01-button.spec.ts.
+//   const fileMatch = title.match(/\bp0([1-9])[-_.]/i);
+//   if (fileMatch) return `P0${fileMatch[1]}`;
 
-  // Supports the current T01/T02/T03 pilot naming.
+//   // Supports the current T01/T02/T03 pilot naming.
+//   const taskMatch = title.match(/\bT0([1-9])\b/i);
+//   if (taskMatch) return `P0${taskMatch[1]}`;
+
+//   return null;
+// }
+
+function findCaseId(
+  title: string,
+  filePath?: string
+): string | null {
+  // Prefer the actual test file path: it is the most reliable
+  // identifier for the pilot case.
+  if (filePath) {
+    const fileMatch = filePath.match(
+      /(?:^|[/\\])p0([1-9])(?:[-_.]|$)/i
+    );
+
+    if (fileMatch) {
+      return `P0${fileMatch[1]}`;
+    }
+  }
+
+  // Fall back to an explicit pilot-case ID in the title.
+  const caseMatch = title.match(/\bP0([1-9])\b/i);
+
+  if (caseMatch) {
+    return `P0${caseMatch[1]}`;
+  }
+
+  // Fall back to the task ID only if no pilot ID is present.
   const taskMatch = title.match(/\bT0([1-9])\b/i);
-  if (taskMatch) return `P0${taskMatch[1]}`;
+
+  if (taskMatch) {
+    return `P0${taskMatch[1]}`;
+  }
 
   return null;
 }
@@ -75,7 +108,7 @@ function readPlaywrightResults(): Map<string, CaseResult> {
 
     for (const spec of suite.specs ?? []) {
       const title = [...nextParents, spec.title].join(" ");
-      const caseId = findCaseId(title);
+      const caseId = findCaseId(title, spec.file);
 
       if (!caseId) continue;
 
@@ -141,20 +174,45 @@ function readPlaywrightResults(): Map<string, CaseResult> {
 
       // Do not overwrite a case with a passing duplicate if
       // another test for that case failed.
-      if (
-        previous?.outcome === "FAIL" &&
-        outcome === "PASS"
-      ) {
+      if (previous) {
+        const priority: Record<Outcome, number> = {
+          "FAIL": 5,
+          "INCONCLUSIVE": 4,
+          "NOT RUN": 3,
+          "PENDING": 2,
+          "PASS": 1,
+        };
+      
+        const selectedOutcome =
+          priority[outcome] > priority[previous.outcome]
+            ? outcome
+            : previous.outcome;
+      
+        cases.set(caseId, {
+          outcome: selectedOutcome,
+          evidence: [
+            ...new Set([
+              ...previous.evidence.split("; "),
+              evidence,
+              ...evidenceFiles,
+            ]),
+          ].join("; "),
+          reason: [
+            previous.reason,
+            reason,
+          ].filter(Boolean).join("; "),
+        });
+      
         continue;
       }
-
+      
       cases.set(caseId, {
         outcome,
         evidence: [
           evidence,
-          ...evidenceFiles
+          ...evidenceFiles,
         ].join("; "),
-        reason
+        reason,
       });
     }
 

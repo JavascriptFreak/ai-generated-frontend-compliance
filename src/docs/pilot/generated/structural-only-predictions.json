@@ -1,0 +1,179 @@
+{
+  "evaluator": "structural-only",
+  "method": "static-source-rule-checks",
+  "sourceFile": "src/App.tsx",
+  "rulebookFile": "src/docs/rulebook/structural-rules.md",
+  "groundTruthUsed": false,
+  "playwrightResultsUsed": false,
+  "casesEvaluated": 9,
+  "predictions": [
+    {
+      "caseId": "P01",
+      "component": "Button",
+      "prediction": "compliant",
+      "rules": [
+        {
+          "ruleId": "BTN-01",
+          "outcome": "pass",
+          "evidence": "isP01 ? Carbon Button : native HTML button",
+          "rationale": "Case P01 selects the required Carbon Button branch."
+        },
+        {
+          "ruleId": "BTN-04",
+          "outcome": "pass",
+          "evidence": "Required label: Submit",
+          "rationale": "Checks whether the Carbon Button provides the required label."
+        }
+      ],
+      "evaluator": "structural-only"
+    },
+    {
+      "caseId": "P02",
+      "component": "Button",
+      "prediction": "violation",
+      "rules": [
+        {
+          "ruleId": "BTN-01",
+          "outcome": "violation",
+          "evidence": "isP01 ? Carbon Button : native HTML button",
+          "rationale": "Case P02 selects a native HTML element instead of the required Carbon Button."
+        }
+      ],
+      "evaluator": "structural-only"
+    },
+    {
+      "caseId": "P03",
+      "component": "Button",
+      "prediction": "violation",
+      "rules": [
+        {
+          "ruleId": "BTN-01",
+          "outcome": "violation",
+          "evidence": "isP01 ? Carbon Button : native HTML button",
+          "rationale": "Case P03 selects a native HTML element instead of the required Carbon Button."
+        }
+      ],
+      "evaluator": "structural-only"
+    },
+    {
+      "caseId": "P04",
+      "component": "TextInput",
+      "prediction": "compliant",
+      "rules": [
+        {
+          "ruleId": "TI-01",
+          "outcome": "pass",
+          "evidence": "isP05 ? native HTML input : Carbon TextInput",
+          "rationale": "Case P04 selects the required Carbon TextInput branch."
+        },
+        {
+          "ruleId": "TI-02",
+          "outcome": "pass",
+          "evidence": "TextInput labelText property",
+          "rationale": "Checks whether a labelText property is supplied."
+        },
+        {
+          "ruleId": "TI-05",
+          "outcome": "pass",
+          "evidence": "TextInput placeholder property",
+          "rationale": "Checks whether the input placeholder is configured."
+        }
+      ],
+      "evaluator": "structural-only"
+    },
+    {
+      "caseId": "P05",
+      "component": "TextInput",
+      "prediction": "violation",
+      "rules": [
+        {
+          "ruleId": "TI-01",
+          "outcome": "violation",
+          "evidence": "isP05 ? native HTML input : Carbon TextInput",
+          "rationale": "Case P05 selects a native HTML element instead of the required Carbon TextInput."
+        }
+      ],
+      "evaluator": "structural-only"
+    },
+    {
+      "caseId": "P06",
+      "component": "TextInput",
+      "prediction": "compliant",
+      "rules": [
+        {
+          "ruleId": "TI-01",
+          "outcome": "pass",
+          "evidence": "isP05 ? native HTML input : Carbon TextInput",
+          "rationale": "Case P06 selects the required Carbon TextInput branch."
+        },
+        {
+          "ruleId": "TI-02",
+          "outcome": "pass",
+          "evidence": "TextInput labelText property",
+          "rationale": "Checks whether a labelText property is supplied."
+        },
+        {
+          "ruleId": "TI-05",
+          "outcome": "pass",
+          "evidence": "TextInput placeholder property",
+          "rationale": "Checks whether the input placeholder is configured."
+        }
+      ],
+      "evaluator": "structural-only"
+    },
+    {
+      "caseId": "P07",
+      "component": "Checkbox",
+      "prediction": "compliant",
+      "rules": [
+        {
+          "ruleId": "CB-01",
+          "outcome": "pass",
+          "evidence": "isP08 ? native HTML checkbox : Carbon Checkbox",
+          "rationale": "Case P07 selects the required Carbon Checkbox branch."
+        },
+        {
+          "ruleId": "CB-02",
+          "outcome": "pass",
+          "evidence": "Checkbox labelText property",
+          "rationale": "Checks whether the Carbon Checkbox has a labelText property."
+        }
+      ],
+      "evaluator": "structural-only"
+    },
+    {
+      "caseId": "P08",
+      "component": "Checkbox",
+      "prediction": "violation",
+      "rules": [
+        {
+          "ruleId": "CB-01",
+          "outcome": "violation",
+          "evidence": "isP08 ? native HTML checkbox : Carbon Checkbox",
+          "rationale": "Case P08 selects a native HTML element instead of the required Carbon Checkbox."
+        }
+      ],
+      "evaluator": "structural-only"
+    },
+    {
+      "caseId": "P09",
+      "component": "Checkbox",
+      "prediction": "compliant",
+      "rules": [
+        {
+          "ruleId": "CB-01",
+          "outcome": "pass",
+          "evidence": "isP08 ? native HTML checkbox : Carbon Checkbox",
+          "rationale": "Case P09 selects the required Carbon Checkbox branch."
+        },
+        {
+          "ruleId": "CB-02",
+          "outcome": "pass",
+          "evidence": "Checkbox labelText property",
+          "rationale": "Checks whether the Carbon Checkbox has a labelText property."
+        }
+      ],
+      "evaluator": "structural-only"
+    }
+  ]
+}
