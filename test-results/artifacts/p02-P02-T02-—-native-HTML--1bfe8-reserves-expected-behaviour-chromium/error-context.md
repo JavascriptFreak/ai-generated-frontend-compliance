@@ -29,19 +29,23 @@ Call log:
 - main:
   - text: Pilot test · P02
   - heading "Carbon Design System Test" [level=1]
-  - paragraph: Testing reusable enterprise UI components.
+  - paragraph: Native button — behavior preserved
+  - heading "Test implementation" [level=2]
+  - paragraph: Interact with the example to inspect its behavior.
   - heading "Button interaction" [level=3]
   - button "Submit"
+  - heading "Text input" [level=3]
   - text: Username
   - textbox "Username":
     - /placeholder: Enter your username
   - alert
+  - heading "Checkbox interaction" [level=3]
   - checkbox "Accept terms and conditions"
   - text: Accept terms and conditions
   - status:
     - img "info icon"
-    - text: "Test context Case P02: Native button preserves behavior but does not use the required Carbon component."
-  - button "Back to dashboard"
+    - text: Case context A native button preserves behavior but does not use the required Carbon component.
+  - button "Back to research overview"
 ```
 
 # Test source

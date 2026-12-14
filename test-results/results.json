@@ -138,7 +138,7 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "failed",
-                  "duration": 7841,
+                  "duration": 8449,
                   "error": {
                     "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByTestId('pilot-case')\nExpected: \u001b[32m\"P01\"\u001b[39m\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByTestId('pilot-case') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('pilot-case')\u001b[22m\n",
                     "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByTestId('pilot-case')\nExpected: \u001b[32m\"P01\"\u001b[39m\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByTestId('pilot-case') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('pilot-case')\u001b[22m\n\n    at /Users/aishwaryakadam/Documents/Thesis/carbon-thesis/tests/pilot/p01.spec.ts:5:48",
@@ -162,7 +162,7 @@
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-14T20:15:21.214Z",
+                  "startTime": "2026-12-14T21:48:40.637Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -225,7 +225,7 @@
                   "workerIndex": 1,
                   "parallelIndex": 1,
                   "status": "failed",
-                  "duration": 8171,
+                  "duration": 9057,
                   "error": {
                     "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByTestId('pilot-case')\nExpected: \u001b[32m\"P02\"\u001b[39m\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByTestId('pilot-case') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('pilot-case')\u001b[22m\n",
                     "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByTestId('pilot-case')\nExpected: \u001b[32m\"P02\"\u001b[39m\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByTestId('pilot-case') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('pilot-case')\u001b[22m\n\n    at /Users/aishwaryakadam/Documents/Thesis/carbon-thesis/tests/pilot/p02.spec.ts:5:48",
@@ -249,7 +249,7 @@
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-14T20:15:21.215Z",
+                  "startTime": "2026-12-14T21:48:40.633Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -312,12 +312,12 @@
                   "workerIndex": 2,
                   "parallelIndex": 2,
                   "status": "passed",
-                  "duration": 2906,
+                  "duration": 4128,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-14T20:15:21.209Z",
+                  "startTime": "2026-12-14T21:48:40.603Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -354,12 +354,12 @@
                   "workerIndex": 3,
                   "parallelIndex": 3,
                   "status": "passed",
-                  "duration": 2980,
+                  "duration": 4117,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-14T20:15:21.205Z",
+                  "startTime": "2026-12-14T21:48:40.603Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -393,15 +393,15 @@
               "projectName": "chromium",
               "results": [
                 {
-                  "workerIndex": 2,
-                  "parallelIndex": 2,
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
                   "status": "passed",
-                  "duration": 1408,
+                  "duration": 1768,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-14T20:15:24.706Z",
+                  "startTime": "2026-12-14T21:48:45.351Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -435,15 +435,15 @@
               "projectName": "chromium",
               "results": [
                 {
-                  "workerIndex": 3,
-                  "parallelIndex": 3,
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
                   "status": "passed",
-                  "duration": 1535,
+                  "duration": 1753,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-14T20:15:24.777Z",
+                  "startTime": "2026-12-14T21:48:45.365Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -480,12 +480,12 @@
                   "workerIndex": 2,
                   "parallelIndex": 2,
                   "status": "passed",
-                  "duration": 1444,
+                  "duration": 1827,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-14T20:15:26.136Z",
+                  "startTime": "2026-12-14T21:48:47.135Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -522,12 +522,12 @@
                   "workerIndex": 3,
                   "parallelIndex": 3,
                   "status": "passed",
-                  "duration": 1471,
+                  "duration": 1797,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-14T20:15:26.334Z",
+                  "startTime": "2026-12-14T21:48:47.138Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -561,15 +561,15 @@
               "projectName": "chromium",
               "results": [
                 {
-                  "workerIndex": 2,
-                  "parallelIndex": 2,
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
                   "status": "passed",
-                  "duration": 1311,
+                  "duration": 1410,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-14T20:15:27.602Z",
+                  "startTime": "2026-12-14T21:48:48.954Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -587,8 +587,8 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-14T20:15:19.124Z",
-    "duration": 10913.947999999999,
+    "startTime": "2026-12-14T21:48:38.386Z",
+    "duration": 12048.727,
     "expected": 7,
     "skipped": 0,
     "unexpected": 2,
