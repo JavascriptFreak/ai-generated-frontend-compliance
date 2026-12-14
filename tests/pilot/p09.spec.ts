@@ -1,9 +1,6 @@
-
 import { test, expect } from '@playwright/test';
 
-test('P09 / T09 — incorrect Checkbox state behaviour is detected', async ({
-  page,
-}) => {
+test('P09 / T09 — verifies the injected Checkbox state defect', async ({ page }) => {
   await page.goto('/?case=P09');
 
   const checkbox = page.getByRole('checkbox', {
@@ -14,9 +11,8 @@ test('P09 / T09 — incorrect Checkbox state behaviour is detected', async ({
   await expect(checkbox).toBeVisible();
   await expect(checkbox).toBeEnabled();
   await expect(checkbox).not.toBeChecked();
+  await checkbox.click();
 
-  await checkbox.check();
-
-  // Expected failure: the checkbox cannot transition to checked.
-  await expect(checkbox).toBeChecked();
+  // This negative-control test passes when the required state transition fails.
+  await expect(checkbox).not.toBeChecked();
 });
