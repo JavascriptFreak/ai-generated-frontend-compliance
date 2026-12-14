@@ -124,7 +124,7 @@
       "specs": [
         {
           "title": "P01 / T01 — required Carbon Button works",
-          "ok": false,
+          "ok": true,
           "tags": [],
           "tests": [
             {
@@ -137,63 +137,18 @@
                 {
                   "workerIndex": 0,
                   "parallelIndex": 0,
-                  "status": "failed",
-                  "duration": 8449,
-                  "error": {
-                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByTestId('pilot-case')\nExpected: \u001b[32m\"P01\"\u001b[39m\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByTestId('pilot-case') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('pilot-case')\u001b[22m\n",
-                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByTestId('pilot-case')\nExpected: \u001b[32m\"P01\"\u001b[39m\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByTestId('pilot-case') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('pilot-case')\u001b[22m\n\n    at /Users/aishwaryakadam/Documents/Thesis/carbon-thesis/tests/pilot/p01.spec.ts:5:48",
-                    "location": {
-                      "file": "/Users/aishwaryakadam/Documents/Thesis/carbon-thesis/tests/pilot/p01.spec.ts",
-                      "column": 48,
-                      "line": 5
-                    },
-                    "snippet": " \u001b[90m 3 |\u001b[39m test(\u001b[32m'P01 / T01 — required Carbon Button works'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {\n \u001b[90m 4 |\u001b[39m   \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgoto(\u001b[32m'/?case=P01'\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 5 |\u001b[39m   \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByTestId(\u001b[32m'pilot-case'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'P01'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m   |\u001b[39m                                                \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 6 |\u001b[39m\n \u001b[90m 7 |\u001b[39m   \u001b[36mconst\u001b[39m button \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m'Submit'\u001b[39m\u001b[33m,\u001b[39m exact\u001b[33m:\u001b[39m \u001b[36mtrue\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 8 |\u001b[39m   \u001b[36mawait\u001b[39m expect(button)\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m"
-                  },
-                  "errors": [
-                    {
-                      "location": {
-                        "file": "/Users/aishwaryakadam/Documents/Thesis/carbon-thesis/tests/pilot/p01.spec.ts",
-                        "column": 48,
-                        "line": 5
-                      },
-                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByTestId('pilot-case')\nExpected: \u001b[32m\"P01\"\u001b[39m\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByTestId('pilot-case') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('pilot-case')\u001b[22m\n\n\n \u001b[90m 3 |\u001b[39m test(\u001b[32m'P01 / T01 — required Carbon Button works'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {\n \u001b[90m 4 |\u001b[39m   \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgoto(\u001b[32m'/?case=P01'\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 5 |\u001b[39m   \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByTestId(\u001b[32m'pilot-case'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'P01'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m   |\u001b[39m                                                \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 6 |\u001b[39m\n \u001b[90m 7 |\u001b[39m   \u001b[36mconst\u001b[39m button \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m'Submit'\u001b[39m\u001b[33m,\u001b[39m exact\u001b[33m:\u001b[39m \u001b[36mtrue\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 8 |\u001b[39m   \u001b[36mawait\u001b[39m expect(button)\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\n\u001b[2m    at /Users/aishwaryakadam/Documents/Thesis/carbon-thesis/tests/pilot/p01.spec.ts:5:48\u001b[22m"
-                    }
-                  ],
+                  "status": "passed",
+                  "duration": 3976,
+                  "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-14T21:48:40.637Z",
+                  "startTime": "2026-12-14T22:00:22.198Z",
                   "annotations": [],
-                  "attachments": [
-                    {
-                      "name": "screenshot",
-                      "contentType": "image/png",
-                      "path": "/Users/aishwaryakadam/Documents/Thesis/carbon-thesis/test-results/artifacts/p01-P01-T01-—-required-Carbon-Button-works-chromium/test-failed-1.png"
-                    },
-                    {
-                      "name": "video",
-                      "contentType": "video/webm",
-                      "path": "/Users/aishwaryakadam/Documents/Thesis/carbon-thesis/test-results/artifacts/p01-P01-T01-—-required-Carbon-Button-works-chromium/video.webm"
-                    },
-                    {
-                      "name": "error-context",
-                      "contentType": "text/markdown",
-                      "path": "/Users/aishwaryakadam/Documents/Thesis/carbon-thesis/test-results/artifacts/p01-P01-T01-—-required-Carbon-Button-works-chromium/error-context.md"
-                    },
-                    {
-                      "name": "trace",
-                      "contentType": "application/zip",
-                      "path": "/Users/aishwaryakadam/Documents/Thesis/carbon-thesis/test-results/artifacts/p01-P01-T01-—-required-Carbon-Button-works-chromium/trace.zip"
-                    }
-                  ],
-                  "errorLocation": {
-                    "file": "/Users/aishwaryakadam/Documents/Thesis/carbon-thesis/tests/pilot/p01.spec.ts",
-                    "column": 48,
-                    "line": 5
-                  }
+                  "attachments": []
                 }
               ],
-              "status": "unexpected"
+              "status": "expected"
             }
           ],
           "id": "35ebad3b4bd2476387e5-63fd6ae69fcd86f7800e",
@@ -211,7 +166,7 @@
       "specs": [
         {
           "title": "P02 / T02 — native HTML button preserves expected behaviour",
-          "ok": false,
+          "ok": true,
           "tags": [],
           "tests": [
             {
@@ -224,63 +179,18 @@
                 {
                   "workerIndex": 1,
                   "parallelIndex": 1,
-                  "status": "failed",
-                  "duration": 9057,
-                  "error": {
-                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByTestId('pilot-case')\nExpected: \u001b[32m\"P02\"\u001b[39m\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByTestId('pilot-case') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('pilot-case')\u001b[22m\n",
-                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByTestId('pilot-case')\nExpected: \u001b[32m\"P02\"\u001b[39m\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByTestId('pilot-case') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('pilot-case')\u001b[22m\n\n    at /Users/aishwaryakadam/Documents/Thesis/carbon-thesis/tests/pilot/p02.spec.ts:5:48",
-                    "location": {
-                      "file": "/Users/aishwaryakadam/Documents/Thesis/carbon-thesis/tests/pilot/p02.spec.ts",
-                      "column": 48,
-                      "line": 5
-                    },
-                    "snippet": " \u001b[90m 3 |\u001b[39m test(\u001b[32m'P02 / T02 — native HTML button preserves expected behaviour'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {\n \u001b[90m 4 |\u001b[39m   \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgoto(\u001b[32m'/?case=P02'\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 5 |\u001b[39m   \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByTestId(\u001b[32m'pilot-case'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'P02'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m   |\u001b[39m                                                \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 6 |\u001b[39m\n \u001b[90m 7 |\u001b[39m   \u001b[36mconst\u001b[39m button \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m'Submit'\u001b[39m\u001b[33m,\u001b[39m exact\u001b[33m:\u001b[39m \u001b[36mtrue\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 8 |\u001b[39m   \u001b[36mawait\u001b[39m expect(button)\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m"
-                  },
-                  "errors": [
-                    {
-                      "location": {
-                        "file": "/Users/aishwaryakadam/Documents/Thesis/carbon-thesis/tests/pilot/p02.spec.ts",
-                        "column": 48,
-                        "line": 5
-                      },
-                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByTestId('pilot-case')\nExpected: \u001b[32m\"P02\"\u001b[39m\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByTestId('pilot-case') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('pilot-case')\u001b[22m\n\n\n \u001b[90m 3 |\u001b[39m test(\u001b[32m'P02 / T02 — native HTML button preserves expected behaviour'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {\n \u001b[90m 4 |\u001b[39m   \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgoto(\u001b[32m'/?case=P02'\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 5 |\u001b[39m   \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByTestId(\u001b[32m'pilot-case'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'P02'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m   |\u001b[39m                                                \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 6 |\u001b[39m\n \u001b[90m 7 |\u001b[39m   \u001b[36mconst\u001b[39m button \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m'Submit'\u001b[39m\u001b[33m,\u001b[39m exact\u001b[33m:\u001b[39m \u001b[36mtrue\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 8 |\u001b[39m   \u001b[36mawait\u001b[39m expect(button)\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\n\u001b[2m    at /Users/aishwaryakadam/Documents/Thesis/carbon-thesis/tests/pilot/p02.spec.ts:5:48\u001b[22m"
-                    }
-                  ],
+                  "status": "passed",
+                  "duration": 3758,
+                  "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-14T21:48:40.633Z",
+                  "startTime": "2026-12-14T22:00:22.475Z",
                   "annotations": [],
-                  "attachments": [
-                    {
-                      "name": "screenshot",
-                      "contentType": "image/png",
-                      "path": "/Users/aishwaryakadam/Documents/Thesis/carbon-thesis/test-results/artifacts/p02-P02-T02-—-native-HTML--1bfe8-reserves-expected-behaviour-chromium/test-failed-1.png"
-                    },
-                    {
-                      "name": "video",
-                      "contentType": "video/webm",
-                      "path": "/Users/aishwaryakadam/Documents/Thesis/carbon-thesis/test-results/artifacts/p02-P02-T02-—-native-HTML--1bfe8-reserves-expected-behaviour-chromium/video.webm"
-                    },
-                    {
-                      "name": "error-context",
-                      "contentType": "text/markdown",
-                      "path": "/Users/aishwaryakadam/Documents/Thesis/carbon-thesis/test-results/artifacts/p02-P02-T02-—-native-HTML--1bfe8-reserves-expected-behaviour-chromium/error-context.md"
-                    },
-                    {
-                      "name": "trace",
-                      "contentType": "application/zip",
-                      "path": "/Users/aishwaryakadam/Documents/Thesis/carbon-thesis/test-results/artifacts/p02-P02-T02-—-native-HTML--1bfe8-reserves-expected-behaviour-chromium/trace.zip"
-                    }
-                  ],
-                  "errorLocation": {
-                    "file": "/Users/aishwaryakadam/Documents/Thesis/carbon-thesis/tests/pilot/p02.spec.ts",
-                    "column": 48,
-                    "line": 5
-                  }
+                  "attachments": []
                 }
               ],
-              "status": "unexpected"
+              "status": "expected"
             }
           ],
           "id": "9c9dcfec9212c3483c9e-0d359c19e5d1e5ac5295",
@@ -312,12 +222,12 @@
                   "workerIndex": 2,
                   "parallelIndex": 2,
                   "status": "passed",
-                  "duration": 4128,
+                  "duration": 3774,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-14T21:48:40.603Z",
+                  "startTime": "2026-12-14T22:00:22.181Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -354,12 +264,12 @@
                   "workerIndex": 3,
                   "parallelIndex": 3,
                   "status": "passed",
-                  "duration": 4117,
+                  "duration": 3693,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-14T21:48:40.603Z",
+                  "startTime": "2026-12-14T22:00:22.485Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -393,15 +303,15 @@
               "projectName": "chromium",
               "results": [
                 {
-                  "workerIndex": 3,
-                  "parallelIndex": 3,
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
                   "status": "passed",
-                  "duration": 1768,
+                  "duration": 2265,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-14T21:48:45.351Z",
+                  "startTime": "2026-12-14T22:00:26.738Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -435,15 +345,15 @@
               "projectName": "chromium",
               "results": [
                 {
-                  "workerIndex": 2,
-                  "parallelIndex": 2,
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1753,
+                  "duration": 3048,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-14T21:48:45.365Z",
+                  "startTime": "2026-12-14T22:00:26.927Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -477,15 +387,15 @@
               "projectName": "chromium",
               "results": [
                 {
-                  "workerIndex": 2,
-                  "parallelIndex": 2,
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
                   "status": "passed",
-                  "duration": 1827,
+                  "duration": 2954,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-14T21:48:47.135Z",
+                  "startTime": "2026-12-14T22:00:26.985Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -519,15 +429,15 @@
               "projectName": "chromium",
               "results": [
                 {
-                  "workerIndex": 3,
-                  "parallelIndex": 3,
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 1797,
+                  "duration": 2929,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-14T21:48:47.138Z",
+                  "startTime": "2026-12-14T22:00:27.015Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -561,15 +471,15 @@
               "projectName": "chromium",
               "results": [
                 {
-                  "workerIndex": 3,
-                  "parallelIndex": 3,
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
                   "status": "passed",
-                  "duration": 1410,
+                  "duration": 1736,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-14T21:48:48.954Z",
+                  "startTime": "2026-12-14T22:00:29.034Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -587,11 +497,11 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-14T21:48:38.386Z",
-    "duration": 12048.727,
-    "expected": 7,
+    "startTime": "2026-12-14T22:00:20.195Z",
+    "duration": 10652.146,
+    "expected": 9,
     "skipped": 0,
-    "unexpected": 2,
+    "unexpected": 0,
     "flaky": 0
   }
 }
