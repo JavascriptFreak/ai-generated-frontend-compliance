@@ -1,23 +1,11 @@
-
 import fs from "node:fs";
 import path from "node:path";
 
 const ROOT = process.cwd();
-const RESULTS_MD = path.join(
-  ROOT,
-  "src/docs/pilot/pilot-results.md"
-);
-const PLAYWRIGHT_JSON = path.join(
-  ROOT,
-  "test-results/results.json"
-);
+const RESULTS_MD = path.join(ROOT, "src/docs/pilot/pilot-results.md");
+const PLAYWRIGHT_JSON = path.join(ROOT, "test-results/results.json");
 
-type Outcome =
-  | "PASS"
-  | "FAIL"
-  | "INCONCLUSIVE"
-  | "NOT RUN"
-  | "PENDING";
+ type Outcome = "PASS" | "FAIL" | "INCONCLUSIVE" | "NOT RUN" | "PENDING";
 
 type CaseResult = {
   outcome: Outcome;
@@ -25,145 +13,68 @@ type CaseResult = {
   reason: string;
 };
 
-const CASE_IDS = Array.from(
-  { length: 9 },
-  (_, index) => `P${String(index + 1).padStart(2, "0")}`
-);
-
-function escapeCell(value: string): string {
-  return value.replace(/\|/g, "\\|").replace(/\n/g, " ");
-}
+const CASE_IDS = Array.from({ length: 9 }, (_, i) => `P${String(i + 1).padStart(2, "0")}`);
 
 function relativePath(filePath: string): string {
   return path.relative(ROOT, filePath).split(path.sep).join("/");
 }
 
-// function findCaseId(title: string): string | null {
-//   // Supports P01, P01 Button, and test titles containing P01.
-//   const match = title.match(/\bP0[1-9]\b/i);
-//   if (match) return match[0].toUpperCase();
+function escapeCell(value: string): string {
+  return value.replace(/\|/g, "\\|").replace(/[\r\n]+/g, " ");
+}
 
-//   // Supports existing filenames such as p01-button.spec.ts.
-//   const fileMatch = title.match(/\bp0([1-9])[-_.]/i);
-//   if (fileMatch) return `P0${fileMatch[1]}`;
+function splitMarkdownRow(line: string): string[] {
+  let value = line.trim();
+  if (value.startsWith("|")) value = value.slice(1);
+  if (value.endsWith("|")) value = value.slice(0, -1);
+  // Table cells in this report do not contain unescaped pipe characters.
+  return value.split("|").map(cell => cell.trim());
+}
 
-//   // Supports the current T01/T02/T03 pilot naming.
-//   const taskMatch = title.match(/\bT0([1-9])\b/i);
-//   if (taskMatch) return `P0${taskMatch[1]}`;
-
-//   return null;
-// }
-
-function findCaseId(
-  title: string,
-  filePath?: string
-): string | null {
-  // Prefer the actual test file path: it is the most reliable
-  // identifier for the pilot case.
+function findCaseId(title: string, filePath?: string): string | null {
   if (filePath) {
-    const fileMatch = filePath.match(
-      /(?:^|[/\\])p0([1-9])(?:[-_.]|$)/i
-    );
-
-    if (fileMatch) {
-      return `P0${fileMatch[1]}`;
-    }
+    const fileMatch = filePath.match(/(?:^|[/\\])p0([1-9])(?:[-_.]|$)/i);
+    if (fileMatch) return `P0${fileMatch[1]}`;
   }
-
-  // Fall back to an explicit pilot-case ID in the title.
   const caseMatch = title.match(/\bP0([1-9])\b/i);
-
-  if (caseMatch) {
-    return `P0${caseMatch[1]}`;
-  }
-
-  // Fall back to the task ID only if no pilot ID is present.
+  if (caseMatch) return `P0${caseMatch[1]}`;
   const taskMatch = title.match(/\bT0([1-9])\b/i);
-
-  if (taskMatch) {
-    return `P0${taskMatch[1]}`;
-  }
-
+  if (taskMatch) return `P0${taskMatch[1]}`;
   return null;
 }
 
 function readPlaywrightResults(): Map<string, CaseResult> {
   const cases = new Map<string, CaseResult>();
-
   if (!fs.existsSync(PLAYWRIGHT_JSON)) {
-    console.warn(
-      `Playwright results not found: ${relativePath(PLAYWRIGHT_JSON)}`
-    );
+    console.warn(`Playwright results not found: ${relativePath(PLAYWRIGHT_JSON)}`);
     return cases;
   }
 
-  const report = JSON.parse(
-    fs.readFileSync(PLAYWRIGHT_JSON, "utf8")
-  );
+  const report = JSON.parse(fs.readFileSync(PLAYWRIGHT_JSON, "utf8"));
 
-  function visitSuite(suite: any, parents: string[] = []) {
-    const nextParents = suite.title
-      ? [...parents, suite.title]
-      : parents;
-
+  function visitSuite(suite: any, parents: string[] = []): void {
+    const nextParents = suite.title ? [...parents, suite.title] : parents;
     for (const spec of suite.specs ?? []) {
-      const title = [...nextParents, spec.title].join(" ");
+      const title = [...nextParents, spec.title ?? ""].join(" ");
       const caseId = findCaseId(title, spec.file);
-
       if (!caseId) continue;
 
       const tests = spec.tests ?? [];
-      if (tests.length === 0) continue;
+      const resultEntries = tests.flatMap((test: any) => test.results ?? []);
+      if (resultEntries.length === 0) continue;
 
-      const results = tests.flatMap(
-        (test: any) => test.results ?? []
-      );
-
-      if (results.length === 0) continue;
-
-      const statuses = results.map((result: any) => result.status);
-      const errors = results
+      const statuses: string[] = resultEntries.map((result: any) => result.status);
+      const errors = resultEntries
         .flatMap((result: any) => result.errors ?? [])
-        .map((error: any) => error.message)
+        .map((error: any) => typeof error.message === "string" ? error.message : "")
         .filter(Boolean);
-
-      const attachments = results.flatMap(
-        (result: any) => result.attachments ?? []
-      );
-
-      const evidenceFiles = attachments
-        .map((attachment: any) => attachment.path)
-        .filter(
-          (file: unknown): file is string =>
-            typeof file === "string" && fs.existsSync(file)
-        )
-        .map((file: string) => relativePath(file));
-
-      const failed =
-        statuses.includes("failed") ||
-        statuses.includes("timedOut");
-
-      const skipped = statuses.every(
-        (status: string) => status === "skipped"
-      );
-
-      const passed = statuses.every(
-        (status: string) => status === "passed"
-      );
-
-      let outcome: Outcome;
-      if (skipped) outcome = "NOT RUN";
-      else if (failed) outcome = "FAIL";
-      else if (passed) outcome = "PASS";
-      else outcome = "INCONCLUSIVE";
-
-      const evidence = fs.existsSync(PLAYWRIGHT_JSON)
-        ? relativePath(PLAYWRIGHT_JSON)
-        : "Pending";
-
+      const failed = statuses.some(status => status === "failed" || status === "timedOut");
+      const skipped = statuses.every(status => status === "skipped");
+      const passed = statuses.every(status => status === "passed");
+      const outcome: Outcome = skipped ? "NOT RUN" : failed ? "FAIL" : passed ? "PASS" : "INCONCLUSIVE";
+      const evidence = relativePath(PLAYWRIGHT_JSON);
       const reason = failed
-        ? errors.join("; ") ||
-          "Playwright test failed or timed out; inspect detailed test output."
+        ? errors.join("; ") || "Playwright test failed or timed out; inspect detailed test output."
         : skipped
           ? "Test was skipped and did not execute."
           : passed
@@ -171,165 +82,102 @@ function readPlaywrightResults(): Map<string, CaseResult> {
             : "Execution did not establish a conclusive outcome.";
 
       const previous = cases.get(caseId);
-
-      // Do not overwrite a case with a passing duplicate if
-      // another test for that case failed.
       if (previous) {
+        // A failure takes precedence over a pass if duplicate tests map to one case.
         const priority: Record<Outcome, number> = {
-          "FAIL": 5,
-          "INCONCLUSIVE": 4,
-          "NOT RUN": 3,
-          "PENDING": 2,
-          "PASS": 1,
+          FAIL: 5, INCONCLUSIVE: 4, "NOT RUN": 3, PENDING: 2, PASS: 1,
         };
-      
-        const selectedOutcome =
-          priority[outcome] > priority[previous.outcome]
-            ? outcome
-            : previous.outcome;
-      
+        const selectedOutcome = priority[outcome] > priority[previous.outcome]
+          ? outcome
+          : previous.outcome;
         cases.set(caseId, {
           outcome: selectedOutcome,
-          evidence: [
-            ...new Set([
-              ...previous.evidence.split("; "),
-              evidence,
-              ...evidenceFiles,
-            ]),
-          ].join("; "),
-          reason: [
-            previous.reason,
-            reason,
-          ].filter(Boolean).join("; "),
+          evidence: [...new Set([...previous.evidence.split("; "), evidence])].join("; "),
+          reason: [...new Set([previous.reason, reason])].join("; "),
         });
-      
-        continue;
+      } else {
+        cases.set(caseId, { outcome, evidence, reason });
       }
-      
-      cases.set(caseId, {
-        outcome,
-        evidence: [
-          evidence,
-          ...evidenceFiles,
-        ].join("; "),
-        reason,
-      });
     }
-
-    for (const child of suite.suites ?? []) {
-      visitSuite(child, nextParents);
-    }
+    for (const child of suite.suites ?? []) visitSuite(child, nextParents);
   }
 
-  for (const suite of report.suites ?? []) {
-    visitSuite(suite);
-  }
-
+  for (const suite of report.suites ?? []) visitSuite(suite);
   return cases;
 }
 
-function replaceResultsTable(
-  markdown: string,
-  results: Map<string, CaseResult>
-): string {
-  const header =
-    "| Case | Ground-truth structural label | Ground-truth functional equivalence | Structural-only prediction | Functional-aware prediction | Browser-test outcome | Evidence path | Error or uncertainty reason |";
+function replaceResultsTable(markdown: string, results: Map<string, CaseResult>): string {
+  const lines = markdown.split(/\r?\n/);
+  const headerIndex = lines.findIndex(line => {
+    if (!line.trim().startsWith("|")) return false;
+    const headers = splitMarkdownRow(line).map(cell => cell.toLowerCase());
+    return headers[0] === "case"
+      && headers.some(cell => cell.includes("ground-truth structural label"))
+      && headers.some(cell => cell.includes("ground-truth functional label"))
+      && headers.some(cell => cell.includes("browser test status"));
+  });
 
-  const headerIndex = markdown.indexOf(header);
   if (headerIndex === -1) {
+    const candidates = lines.filter(line => line.trim().startsWith("|") && /case/i.test(line));
     throw new Error(
-      "Results table header not found. The Markdown file was not changed."
+      `Could not locate the seven-column pilot results table header. Headers found:\n${candidates.join("\n") || "(none)"}. The Markdown file was not changed.`
     );
   }
 
-  const bodyStart = markdown.indexOf("\n", headerIndex) + 1;
-  const nextSection = markdown.indexOf("\n## ", bodyStart);
-
-  if (nextSection === -1) {
-    throw new Error(
-      "Could not locate the end of the results table."
-    );
+  const headerCells = splitMarkdownRow(lines[headerIndex]);
+  if (headerCells.length !== 7) {
+    throw new Error(`Expected the current seven-column results table, found ${headerCells.length} columns. The Markdown file was not changed.`);
   }
 
-  const tableEnd = markdown.lastIndexOf("\n", nextSection - 1);
-  const oldTable = markdown.slice(bodyStart, tableEnd);
-  const oldRows = oldTable.split("\n").filter(
-    line => line.trim().startsWith("|")
-  );
+  const separatorIndex = headerIndex + 1;
+  if (separatorIndex >= lines.length || !/^\s*\|?\s*:?-{3,}/.test(lines[separatorIndex])) {
+    throw new Error("Could not locate the Markdown table separator row. The Markdown file was not changed.");
+  }
 
-  const previous = new Map<string, string[]>();
+  let tableEnd = separatorIndex + 1;
+  while (tableEnd < lines.length && lines[tableEnd].trim().startsWith("|")) tableEnd++;
 
-  for (const row of oldRows) {
-    const cells = row
-      .split("|")
-      .slice(1, -1)
-      .map(cell => cell.trim());
-
-    if (/^:?-+/.test(cells[0] ?? "")) continue;
-    if (CASE_IDS.includes(cells[0])) {
-      previous.set(cells[0], cells);
-    }
+  const existingRows = new Map<string, string[]>();
+  for (const line of lines.slice(separatorIndex + 1, tableEnd)) {
+    const cells = splitMarkdownRow(line);
+    if (cells.length === 7 && CASE_IDS.includes(cells[0])) existingRows.set(cells[0], cells);
   }
 
   const newRows = CASE_IDS.map(caseId => {
-    const old = previous.get(caseId) ?? [
-      caseId, "Pending", "Pending", "Pending",
-      "Pending", "PENDING", "Pending",
-      "Manual labels and test evidence not yet verified"
+    const cells = existingRows.get(caseId) ?? [
+      caseId, "Pending independent review", "Pending independent review",
+      "Pending", "Pending", "Pending", "PENDING",
     ];
-
     const result = results.get(caseId);
-
-    // Keep existing evidence and labels if no new result
-    // for this case appears in the latest JSON report.
-    if (result) {
-      old[5] = result.outcome;
-      old[6] = result.evidence;
-      old[7] = result.reason;
-    }
-
-    return `| ${old.map(escapeCell).join(" | ")} |`;
+    // This table has one browser column only. Preserve the ground truth,
+    // source-review evidence, and combined classification in columns 2–6.
+    if (result) cells[6] = result.outcome;
+    return `| ${cells.map(escapeCell).join(" | ")} |`;
   });
 
-  return (
-    markdown.slice(0, bodyStart) +
-    [
-      "|---|---|---|---|---|---|---|---|",
-      ...newRows
-    ].join("\n") +
-    "\n" +
-    markdown.slice(nextSection)
-  );
+  const output = [
+    ...lines.slice(0, headerIndex + 1),
+    lines[separatorIndex],
+    ...newRows,
+    ...lines.slice(tableEnd),
+  ];
+  return output.join("\n");
 }
 
-function main() {
+function main(): void {
   if (!fs.existsSync(RESULTS_MD)) {
-    throw new Error(
-      `Results Markdown file not found: ${relativePath(RESULTS_MD)}`
-    );
+    throw new Error(`Results Markdown file not found: ${relativePath(RESULTS_MD)}`);
   }
-
   const original = fs.readFileSync(RESULTS_MD, "utf8");
   const results = readPlaywrightResults();
   const updated = replaceResultsTable(original, results);
-
-  if (updated !== original) {
-    fs.writeFileSync(RESULTS_MD, updated, "utf8");
-  }
+  if (updated !== original) fs.writeFileSync(RESULTS_MD, updated, "utf8");
 
   console.log(`Updated: ${relativePath(RESULTS_MD)}`);
   console.log(`Cases with Playwright results: ${results.size}/9`);
-
-  for (const caseId of CASE_IDS) {
-    const result = results.get(caseId);
-    console.log(
-      `${caseId}: ${result?.outcome ?? "PENDING"}`
-    );
-  }
-
-  console.log(
-    "Ground truth and evaluator predictions were preserved."
-  );
+  for (const caseId of CASE_IDS) console.log(`${caseId}: ${results.get(caseId)?.outcome ?? "PENDING"}`);
+  console.log("Ground-truth labels, source-review evidence, and combined classifications were preserved.");
+  console.log("Note: a Playwright PASS/FAIL is a test outcome, not the ground-truth functional-equivalence label.");
 }
 
 main();

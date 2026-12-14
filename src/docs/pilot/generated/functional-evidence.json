@@ -1,38 +1,92 @@
 [
   {
     "caseId": "P01",
-    "functionalEvidence": "uncertain"
+    "functionalEvidence": "equivalent",
+    "rationale": "The Carbon Button invokes handleSubmit; for P01 the handler sets the visible 'Button clicked!' result. The test covers visibility, enabled state, pointer activation, and keyboard activation.",
+    "evidenceSource": "Manual source review of src/App.tsx against pilot-task-catalog.md and the case-specific Playwright assertion; browser status is supplementary.",
+    "browserTestStatus": "passed",
+    "browserResultsFresh": true,
+    "scope": "specified_behaviours_tested",
+    "groundTruthStatus": "requires_independent_review"
   },
   {
     "caseId": "P02",
-    "functionalEvidence": "uncertain"
+    "functionalEvidence": "equivalent",
+    "rationale": "The native button invokes the same handleSubmit handler as P01 and therefore produces the same tested observable result. This is functional equivalence for the specified behaviour, not structural compliance.",
+    "evidenceSource": "Manual source review of src/App.tsx against pilot-task-catalog.md and the case-specific Playwright assertion; browser status is supplementary.",
+    "browserTestStatus": "passed",
+    "browserResultsFresh": true,
+    "scope": "specified_behaviours_tested",
+    "groundTruthStatus": "requires_independent_review"
   },
   {
     "caseId": "P03",
-    "functionalEvidence": "uncertain"
+    "functionalEvidence": "not_equivalent",
+    "rationale": "The P03 branch returns from handleSubmit without setting the message, so activation does not produce the required 'Button clicked!' result. The negative-control test explicitly verifies this defect.",
+    "evidenceSource": "Manual source review of src/App.tsx against pilot-task-catalog.md and the case-specific Playwright assertion; browser status is supplementary.",
+    "browserTestStatus": "passed",
+    "browserResultsFresh": true,
+    "scope": "specified_behaviours_tested",
+    "groundTruthStatus": "requires_independent_review"
   },
   {
     "caseId": "P04",
-    "functionalEvidence": "uncertain"
+    "functionalEvidence": "equivalent",
+    "rationale": "The Carbon TextInput updates username through onChange; the test covers label, placeholder, entering a value, and clearing it.",
+    "evidenceSource": "Manual source review of src/App.tsx against pilot-task-catalog.md and the case-specific Playwright assertion; browser status is supplementary.",
+    "browserTestStatus": "passed",
+    "browserResultsFresh": true,
+    "scope": "specified_behaviours_tested",
+    "groundTruthStatus": "requires_independent_review"
   },
   {
     "caseId": "P05",
-    "functionalEvidence": "uncertain"
+    "functionalEvidence": "equivalent",
+    "rationale": "The native input updates the same username state and has the specified label and placeholder. This supports equivalence with P04 for the tested input behaviour, not structural compliance.",
+    "evidenceSource": "Manual source review of src/App.tsx against pilot-task-catalog.md and the case-specific Playwright assertion; browser status is supplementary.",
+    "browserTestStatus": "passed",
+    "browserResultsFresh": true,
+    "scope": "specified_behaviours_tested",
+    "groundTruthStatus": "requires_independent_review"
   },
   {
     "caseId": "P06",
-    "functionalEvidence": "uncertain"
+    "functionalEvidence": "not_equivalent",
+    "rationale": "The P06 TextInput is controlled with value='' and its onChange does not update username, so entered text is not retained. The negative-control test explicitly verifies this defect.",
+    "evidenceSource": "Manual source review of src/App.tsx against pilot-task-catalog.md and the case-specific Playwright assertion; browser status is supplementary.",
+    "browserTestStatus": "passed",
+    "browserResultsFresh": true,
+    "scope": "specified_behaviours_tested",
+    "groundTruthStatus": "requires_independent_review"
   },
   {
     "caseId": "P07",
-    "functionalEvidence": "uncertain"
+    "functionalEvidence": "equivalent",
+    "rationale": "The Carbon Checkbox uses acceptedTerms as its checked state and updates it through the Carbon onChange callback; the test covers checking and unchecking.",
+    "evidenceSource": "Manual source review of src/App.tsx against pilot-task-catalog.md and the case-specific Playwright assertion; browser status is supplementary.",
+    "browserTestStatus": "passed",
+    "browserResultsFresh": true,
+    "scope": "specified_behaviours_tested",
+    "groundTruthStatus": "requires_independent_review"
   },
   {
     "caseId": "P08",
-    "functionalEvidence": "uncertain"
+    "functionalEvidence": "equivalent",
+    "rationale": "The native checkbox updates acceptedTerms and supports the same checked-state transitions as P07. This is functional equivalence for the tested behaviour, not structural compliance.",
+    "evidenceSource": "Manual source review of src/App.tsx against pilot-task-catalog.md and the case-specific Playwright assertion; browser status is supplementary.",
+    "browserTestStatus": "passed",
+    "browserResultsFresh": true,
+    "scope": "specified_behaviours_tested",
+    "groundTruthStatus": "requires_independent_review"
   },
   {
     "caseId": "P09",
-    "functionalEvidence": "uncertain"
+    "functionalEvidence": "not_equivalent",
+    "rationale": "The P09 Carbon Checkbox is forced to checked={false} and its onChange skips the state update, so it cannot remain checked after activation. The negative-control test explicitly verifies this defect.",
+    "evidenceSource": "Manual source review of src/App.tsx against pilot-task-catalog.md and the case-specific Playwright assertion; browser status is supplementary.",
+    "browserTestStatus": "passed",
+    "browserResultsFresh": true,
+    "scope": "specified_behaviours_tested",
+    "groundTruthStatus": "requires_independent_review"
   }
 ]

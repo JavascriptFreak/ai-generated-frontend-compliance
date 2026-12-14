@@ -19,7 +19,14 @@ type FunctionalAwarePrediction = {
   caseId: string;
   structuralPrediction: StructuralPrediction["prediction"];
   functionalEvidence: FunctionalEvidence["functionalEvidence"];
-  prediction: "violation" | "compliant" | "uncertain";
+  combinedClassification:
+    | "structurally_compliant_behavior_preserved"
+    | "structurally_compliant_behavior_failed"
+    | "structurally_compliant_behavior_uncertain"
+    | "structural_violation_behavior_equivalent"
+    | "structural_violation_behavior_failed"
+    | "structural_violation_behavior_uncertain";
+  recommendedAction: string;
   rationale: string;
 };
 
@@ -207,38 +214,44 @@ const results: FunctionalAwarePrediction[] =
       );
     }
 
-    let prediction: FunctionalAwarePrediction["prediction"];
+    let combinedClassification: FunctionalAwarePrediction["combinedClassification"];
+    let recommendedAction: string;
     let rationale: string;
 
     if (structural.prediction === "compliant") {
-      prediction = "compliant";
-      rationale =
-        "No structural violation was detected by the structural-only evaluator.";
+      switch (functional.functionalEvidence) {
+        case "equivalent":
+          combinedClassification = "structurally_compliant_behavior_preserved";
+          recommendedAction = "No correction indicated by the tested structural and behavioral checks.";
+          rationale = "The structural evaluator found no violation and the reviewed evidence supports the specified behavior.";
+          break;
+        case "not_equivalent":
+          combinedClassification = "structurally_compliant_behavior_failed";
+          recommendedAction = "Fix the demonstrated behavioral defect; reassess structural compliance separately.";
+          rationale = "No structural violation was detected, but the specified behavior is not preserved. Structural compliance does not imply functional correctness.";
+          break;
+        case "uncertain":
+          combinedClassification = "structurally_compliant_behavior_uncertain";
+          recommendedAction = "Review functional evidence before deciding whether a behavior correction is needed.";
+          rationale = "No structural violation was detected, but functional evidence is insufficient to determine whether required behavior was preserved.";
+          break;
+      }
     } else {
       switch (functional.functionalEvidence) {
         case "equivalent":
-          prediction = "compliant";
-          rationale =
-            "A structural deviation was detected, but independent " +
-            "functional evidence supports equivalent required behavior. " +
-            "The deviation is not classified as a genuine violation " +
-            "under the functional-equivalence-aware decision rule.";
+          combinedClassification = "structural_violation_behavior_equivalent";
+          recommendedAction = "Do not label the implementation design-system compliant. If the Carbon component requirement is mandatory, correct the structural deviation while preserving the verified behavior; avoid unnecessary behavioral changes.";
+          rationale = "A structural deviation was detected, while the tested behavior appears equivalent. Functional equivalence does not cancel an explicit design-system component requirement; it informs how safely the deviation can be corrected.";
           break;
-
         case "not_equivalent":
-          prediction = "violation";
-          rationale =
-            "A structural deviation was detected, and independent " +
-            "functional evidence indicates that required behavior " +
-            "was not preserved.";
+          combinedClassification = "structural_violation_behavior_failed";
+          recommendedAction = "Correct the structural violation and restore the specified behavior; verify both independently.";
+          rationale = "A structural deviation was detected and the specified behavior is not preserved.";
           break;
-
         case "uncertain":
-          prediction = "uncertain";
-          rationale =
-            "A structural deviation was detected, but functional " +
-            "evidence is insufficient to determine whether required " +
-            "behavior was preserved.";
+          combinedClassification = "structural_violation_behavior_uncertain";
+          recommendedAction = "Do not perform an automatic correction yet; gather functional evidence and review the structural rule.";
+          rationale = "A structural deviation was detected, but functional evidence is insufficient to determine whether required behavior was preserved.";
           break;
       }
     }
@@ -247,7 +260,8 @@ const results: FunctionalAwarePrediction[] =
       caseId,
       structuralPrediction: structural.prediction,
       functionalEvidence: functional.functionalEvidence,
-      prediction,
+      combinedClassification,
+      recommendedAction,
       rationale,
     };
   });
@@ -263,10 +277,9 @@ fs.writeFileSync(
       evaluator: "functional-equivalence-aware",
       casesEvaluated: results.length,
       decisionRule:
-        "Structural compliance remains compliant. A structural violation is " +
-        "reclassified as compliant when functional evidence is equivalent, " +
-        "remains a violation when behavior is not equivalent, and is " +
-        "uncertain when functional evidence is uncertain.",
+        "Keep structural compliance and functional behavior as separate dimensions. Functional equivalence does not erase an explicit structural design-system violation; it informs correction strategy. Uncertain functional evidence blocks automatic behavior-changing repair.",
+      methodologicalNote:
+        "Do not calculate design-system violation precision by relabelling a structurally non-compliant native element as compliant solely because its tested behavior is equivalent. If the thesis evaluates unnecessary or behavior-damaging corrections, define and measure that outcome separately from structural violation detection.",
       predictions: results,
     },
     null,
@@ -280,11 +293,11 @@ console.log(`Saved predictions to: ${outputPath}`);
 
 console.table(
   results.map(
-    ({ caseId, structuralPrediction, functionalEvidence, prediction }) => ({
+    ({ caseId, structuralPrediction, functionalEvidence, combinedClassification }) => ({
       caseId,
       structuralPrediction,
       functionalEvidence,
-      prediction,
+      combinedClassification,
     })
   )
 );

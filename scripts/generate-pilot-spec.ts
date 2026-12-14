@@ -18,6 +18,16 @@ const PROTOCOL = "src/docs/pilot/browser-test-protocol.md";
 const APP = "src/App.tsx";
 const OUTPUT = "src/docs/pilot/generated/pilot-test-spec.json";
 
+type ExpectedAction = "click" | "fill" | "toggle";
+
+type Expected = {
+  label: string | null;
+  expectedText: string | null;
+  placeholder: string | null;
+  inputValue: string | null;
+  action: ExpectedAction | null;
+};
+
 type PilotCase = {
   id: string;
   taskId: string | null;
@@ -26,13 +36,7 @@ type PilotCase = {
   title: string;
   route: string | null;
   implementationPath: string | null;
-  expected: {
-    label: string | null;
-    placeholder: string | null;
-    inputValue: string | null;
-    action: string | null;
-    expectedText: string | null;
-  };
+  expected: Expected;
   specification: {
     initialUiState: string | null;
     userAction: string | null;
@@ -194,8 +198,14 @@ function findImplementation(component: string, allSource: Array<{ path: string; 
   const candidate = allSource.find(s => componentPattern.test(s.text) && /return\s*\(|<\w+/m.test(s.text));
   return candidate?.path ?? null;
 }
-function inferExpected(component: string, implementationPath: string | null, sourceText: string): PilotCase["expected"] {
-  const expected = { label: null, placeholder: null, inputValue: null, action: null, expectedText: null };
+function inferExpected(component: string, implementationPath: string | null, sourceText: string): Expected {
+  const expected: Expected = {
+    label: null,
+    expectedText: null,
+    placeholder: null,
+    inputValue: null,
+    action: null,
+  };
   if (!implementationPath) return expected;
 
   if (component === "Button") {
@@ -240,9 +250,7 @@ if (!catalog) {
   process.exit(1);
 }
 const groundTruthText = readOptional(GROUND_TRUTH);
-const protocolText = readOptional(PROTOCOL);
 const sourceFiles = findSourcePaths().map(file => ({ path: file, text: readOptional(file) }));
-const allEvidence = [groundTruthText, protocolText, ...sourceFiles.map(s => s.text)].join("\n");
 const rows = parseTaskRows(catalog);
 if (rows.length === 0) {
   console.error(`Could not find pilot task rows in ${CATALOG}. Expected Markdown table rows containing T01–T09 or P01–P09.`);
@@ -257,8 +265,12 @@ const cases: PilotCase[] = rows.map(row => {
   const title = extractTitle(row, n, component ?? "Component");
   const implementationPath = component ? findImplementation(component, sourceFiles) : null;
   const implementationText = implementationPath ? readOptional(implementationPath) : "";
-  const expected = component ? inferExpected(component, implementationPath, implementationText) : {
-    label: null, placeholder: null, inputValue: null, action: null, expectedText: null,
+  const expected: Expected = component ? inferExpected(component, implementationPath, implementationText) : {
+    label: null,
+    expectedText: null,
+    placeholder: null,
+    inputValue: null,
+    action: null,
   };
   const relevantGroundTruth = groundTruthText.split(/\r?\n/).filter(line =>
     new RegExp(`\\b${id}\\b|\\b${taskId}\\b`, "i").test(line)
