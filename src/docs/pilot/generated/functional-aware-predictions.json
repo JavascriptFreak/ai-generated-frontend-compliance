@@ -46,11 +46,11 @@
     },
     {
       "caseId": "P06",
-      "structuralPrediction": "compliant",
+      "structuralPrediction": "violation",
       "functionalEvidence": "not_equivalent",
-      "combinedClassification": "structurally_compliant_behavior_failed",
-      "recommendedAction": "Fix the demonstrated behavioral defect; reassess structural compliance separately.",
-      "rationale": "No structural violation was detected, but the specified behavior is not preserved. Structural compliance does not imply functional correctness."
+      "combinedClassification": "structural_violation_behavior_failed",
+      "recommendedAction": "Correct the structural violation and restore the specified behavior; verify both independently.",
+      "rationale": "A structural deviation was detected and the specified behavior is not preserved."
     },
     {
       "caseId": "P07",
@@ -70,11 +70,11 @@
     },
     {
       "caseId": "P09",
-      "structuralPrediction": "compliant",
+      "structuralPrediction": "violation",
       "functionalEvidence": "not_equivalent",
-      "combinedClassification": "structurally_compliant_behavior_failed",
-      "recommendedAction": "Fix the demonstrated behavioral defect; reassess structural compliance separately.",
-      "rationale": "No structural violation was detected, but the specified behavior is not preserved. Structural compliance does not imply functional correctness."
+      "combinedClassification": "structural_violation_behavior_failed",
+      "recommendedAction": "Correct the structural violation and restore the specified behavior; verify both independently.",
+      "rationale": "A structural deviation was detected and the specified behavior is not preserved."
     }
   ]
 }

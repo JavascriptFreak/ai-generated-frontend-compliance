@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+type Component = 'Button' | 'TextInput' | 'Checkbox';
 type Outcome = 'pass' | 'violation' | 'uncertain';
 
 type RuleResult = {
@@ -12,7 +13,7 @@ type RuleResult = {
 
 type Prediction = {
   caseId: string;
-  component: 'Button' | 'TextInput' | 'Checkbox';
+  component: Component;
   prediction: 'compliant' | 'violation' | 'uncertain';
   rules: RuleResult[];
   evaluator: 'structural-only';
@@ -29,6 +30,22 @@ const OUTPUT_PATH = path.join(
   ROOT,
   'src/docs/pilot/generated/structural-only-predictions.json'
 );
+
+const CASES: Array<{
+  caseId: string;
+  component: Component;
+  carbonRequired: boolean;
+}> = [
+  { caseId: 'P01', component: 'Button', carbonRequired: true },
+  { caseId: 'P02', component: 'Button', carbonRequired: true },
+  { caseId: 'P03', component: 'Button', carbonRequired: true },
+  { caseId: 'P04', component: 'TextInput', carbonRequired: true },
+  { caseId: 'P05', component: 'TextInput', carbonRequired: true },
+  { caseId: 'P06', component: 'TextInput', carbonRequired: true },
+  { caseId: 'P07', component: 'Checkbox', carbonRequired: true },
+  { caseId: 'P08', component: 'Checkbox', carbonRequired: true },
+  { caseId: 'P09', component: 'Checkbox', carbonRequired: true },
+];
 
 function readRequiredFile(filePath: string): string {
   if (!fs.existsSync(filePath)) {
@@ -58,207 +75,80 @@ function check(
 }
 
 /**
- * Determine whether a component is imported directly from Carbon.
- * This first version supports named imports and import aliases.
+ * Extract one case from the renderControl() switch.
+ * A case ends at the next case label or default label.
+ */
+function getCaseBranch(
+  source: string,
+  caseId: string
+): string | null {
+  const escapedId = caseId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+  const startPattern = new RegExp(
+    `case\\s+['"]${escapedId}['"]\\s*:`
+  );
+
+  const start = startPattern.exec(source);
+
+  if (!start) {
+    return null;
+  }
+
+  const branchStart = start.index + start[0].length;
+  const remainder = source.slice(branchStart);
+
+  const nextCasePattern =
+    /\bcase\s+['"][A-Z]\d+['"]\s*:|\bdefault\s*:/;
+
+  const nextCase = nextCasePattern.exec(remainder);
+  const branchEnd = nextCase
+    ? branchStart + nextCase.index
+    : source.length;
+
+  return source.slice(branchStart, branchEnd);
+}
+
+/**
+ * Check whether a component is imported from @carbon/react.
+ * Supports named imports and aliases.
  */
 function getCarbonImport(
   source: string,
-  component: string
-): { imported: boolean; localName?: string } {
-  const importRegex =
+  component: Component
+): string | null {
+  const importPattern =
     /import\s*\{([^}]+)\}\s*from\s*['"]@carbon\/react['"]/gs;
 
-  for (const match of source.matchAll(importRegex)) {
-    const members = match[1].split(',');
-
-    for (const member of members) {
+  for (const match of source.matchAll(importPattern)) {
+    for (const member of match[1].split(',')) {
       const parsed = member.trim().match(
         /^([A-Za-z_$][\w$]*)(?:\s+as\s+([A-Za-z_$][\w$]*))?$/
       );
 
-      if (!parsed) continue;
-
-      const importedName = parsed[1];
-      const localName = parsed[2] ?? importedName;
-
-      if (importedName === component) {
-        return { imported: true, localName };
+      if (parsed?.[1] === component) {
+        return parsed[2] ?? parsed[1];
       }
     }
   }
 
-  return { imported: false };
-}
-
-/**
- * Find the component branch used for a particular pilot case.
- *
- * The current App.tsx uses:
- * - P01 vs. P02/P03 for Button
- * - P05 vs. P04/P06 for TextInput
- * - P08 vs. P07/P09 for Checkbox
- */
-function evaluateCase(
-  source: string,
-  caseId: string,
-  component: 'Button' | 'TextInput' | 'Checkbox'
-): Prediction {
-  const rules: RuleResult[] = [];
-
-  const carbonImport = getCarbonImport(source, component);
-
-  // The evaluator must recognize the component import before
-  // treating a JSX tag as the corresponding Carbon component.
-  if (!carbonImport.imported || !carbonImport.localName) {
-    rules.push(
-      check(
-        'GEN-01',
-        false,
-        `No named ${component} import from @carbon/react was found.`,
-        `The required Carbon ${component} import could not be verified.`
-      )
-    );
-
-    return buildPrediction(caseId, component, rules);
-  }
-
-  const tag = carbonImport.localName.replace(
-    /[.*+?^${}()|[\]\\]/g,
-    '\\$&'
-  );
-
-  let requiredCarbon: boolean;
-  let jsxEvidence: string;
-  let ruleId: string;
-
-  if (component === 'Button') {
-    requiredCarbon = caseId === 'P01';
-    ruleId = 'BTN-01';
-    jsxEvidence = 'isP01 ? Carbon Button : native HTML button';
-  } else if (component === 'TextInput') {
-    requiredCarbon = caseId !== 'P05';
-    ruleId = 'TI-01';
-    jsxEvidence = 'isP05 ? native HTML input : Carbon TextInput';
-  } else {
-    requiredCarbon = caseId !== 'P08';
-    ruleId = 'CB-01';
-    jsxEvidence = 'isP08 ? native HTML checkbox : Carbon Checkbox';
-  }
-
-  const carbonTagPattern = new RegExp(
-    `<${tag}(?=[\\s/>])`
-  );
-
-  const nativeTag = component === 'Button'
-    ? '<button'
-    : '<input';
-
-  const hasCarbonTag = carbonTagPattern.test(source);
-  const hasNativeTag = new RegExp(
-    `${nativeTag}(?=[\\s/>])`
-  ).test(source);
-
-  // Confirm the expected conditional branch exists in the source.
-  const conditionName = component === 'Button'
-    ? 'isP01'
-    : component === 'TextInput'
-      ? 'isP05'
-      : 'isP08';
-
-  const hasCaseCondition = new RegExp(
-    `const\\s+${conditionName}\\s*=\\s*pilotCase\\s*===\\s*['"]${conditionName === 'isP01' ? 'P01' : conditionName === 'isP05' ? 'P05' : 'P08'}['"]`
-  ).test(source);
-
-  const conditionIsExpected = hasCaseCondition &&
-    hasCarbonTag &&
-    hasNativeTag;
-
-  const carbonUsed = requiredCarbon;
-
-  rules.push(
-    check(
-      ruleId,
-      conditionIsExpected
-        ? carbonUsed
-        : 'uncertain',
-      jsxEvidence,
-      conditionIsExpected
-        ? carbonUsed
-          ? `Case ${caseId} selects the required Carbon ${component} branch.`
-          : `Case ${caseId} selects a native HTML element instead of the required Carbon ${component}.`
-        : 'The expected conditional rendering pattern could not be verified reliably.'
-    )
-  );
-
-  // Check task-specific structural requirements only where
-  // the available task catalog supports the requirement.
-  if (component === 'Button') {
-    if (requiredCarbon) {
-      rules.push(
-        check(
-          'BTN-04',
-          /<Button\b[^>]*>[\s\S]*?Submit[\s\S]*?<\/Button>/.test(source),
-          'Required label: Submit',
-          'Checks whether the Carbon Button provides the required label.'
-        )
-      );
-    }
-  }
-
-  if (component === 'TextInput') {
-    if (requiredCarbon) {
-      rules.push(
-        check(
-          'TI-02',
-          /<TextInput\b[\s\S]*?\blabelText\s*=\s*["'{]/.test(source),
-          'TextInput labelText property',
-          'Checks whether a labelText property is supplied.'
-        )
-      );
-
-      rules.push(
-        check(
-          'TI-05',
-          /<TextInput\b[\s\S]*?\bplaceholder\s*=\s*["'{]/.test(source),
-          'TextInput placeholder property',
-          'Checks whether the input placeholder is configured.'
-        )
-      );
-    }
-  }
-
-  if (component === 'Checkbox') {
-    if (requiredCarbon) {
-      rules.push(
-        check(
-          'CB-02',
-          /<Checkbox\b[\s\S]*?\blabelText\s*=/.test(source),
-          'Checkbox labelText property',
-          'Checks whether the Carbon Checkbox has a labelText property.'
-        )
-      );
-    }
-  }
-
-  return buildPrediction(caseId, component, rules);
+  return null;
 }
 
 function buildPrediction(
   caseId: string,
-  component: 'Button' | 'TextInput' | 'Checkbox',
+  component: Component,
   rules: RuleResult[]
 ): Prediction {
   const outcomes = rules.map((rule) => rule.outcome);
 
-  let prediction: Prediction['prediction'];
-
-  if (outcomes.includes('uncertain')) {
-    prediction = 'uncertain';
-  } else if (outcomes.includes('violation')) {
-    prediction = 'violation';
-  } else {
-    prediction = 'compliant';
-  }
+  // A confirmed structural violation takes precedence over
+  // an unrelated rule that could not be evaluated.
+  const prediction: Prediction['prediction'] =
+    outcomes.includes('violation')
+      ? 'violation'
+      : outcomes.includes('uncertain')
+        ? 'uncertain'
+        : 'compliant';
 
   return {
     caseId,
@@ -267,6 +157,148 @@ function buildPrediction(
     rules,
     evaluator: 'structural-only',
   };
+}
+
+function evaluateCase(
+  source: string,
+  caseId: string,
+  component: Component,
+  carbonRequired: boolean
+): Prediction {
+  const rules: RuleResult[] = [];
+  const branch = getCaseBranch(source, caseId);
+
+  if (branch === null) {
+    rules.push(
+      check(
+        'GEN-01',
+        'uncertain',
+        `No switch branch found for ${caseId}.`,
+        'The implementation branch could not be isolated.'
+      )
+    );
+
+    return buildPrediction(caseId, component, rules);
+  }
+
+  const carbonTag = getCarbonImport(source, component);
+
+  if (!carbonTag) {
+    rules.push(
+      check(
+        'GEN-02',
+        'uncertain',
+        `No named ${component} import from @carbon/react was found.`,
+        'The Carbon component identity could not be verified.'
+      )
+    );
+
+    return buildPrediction(caseId, component, rules);
+  }
+
+  const escapedTag = carbonTag.replace(
+    /[.*+?^${}()|[\]\\]/g,
+    '\\$&'
+  );
+
+  const carbonPattern = new RegExp(
+    `<${escapedTag}(?=[\\s/>])`
+  );
+
+  const nativeTag = component === 'Button'
+    ? /\<button(?=[\s/>])/
+    : /\<input(?=[\s/>])/;
+
+  const hasCarbon = carbonPattern.test(branch);
+  const hasNative = nativeTag.test(branch);
+
+  rules.push(
+    check(
+      `${component === 'Button' ? 'BTN' : component === 'TextInput' ? 'TI' : 'CB'}-01`,
+      carbonRequired ? hasCarbon : !hasCarbon,
+      hasCarbon
+        ? `Carbon ${component} appears in ${caseId}.`
+        : hasNative
+          ? `Native HTML control appears in ${caseId}.`
+          : `Neither the expected Carbon ${component} nor its native counterpart was detected.`,
+      carbonRequired
+        ? hasCarbon
+          ? `The required Carbon ${component} is used in this case.`
+          : `This case requires Carbon ${component}, but its branch does not contain it.`
+        : hasCarbon
+          ? `This case was expected not to use Carbon ${component}.`
+          : 'The branch does not use the Carbon component.'
+    )
+  );
+
+  // A required Carbon component must actually appear in the branch
+  // before its component-specific properties can be evaluated.
+  if (!hasCarbon) {
+    if (!hasNative) {
+      rules.push(
+        check(
+          'GEN-03',
+          'uncertain',
+          branch.trim().slice(0, 180) || '(empty branch)',
+          'The expected control could not be identified in this branch.'
+        )
+      );
+    }
+
+    return buildPrediction(caseId, component, rules);
+  }
+
+  if (component === 'Button') {
+    rules.push(
+      check(
+        'BTN-04',
+        new RegExp(
+          `<${escapedTag}\\b[^>]*>[\\s\\S]*?Submit[\\s\\S]*?<\\/${escapedTag}\\s*>`
+        ).test(branch),
+        'Expected label: Submit',
+        'Checks whether the Carbon Button provides the required Submit label.'
+      )
+    );
+  }
+
+  if (component === 'TextInput') {
+    rules.push(
+      check(
+        'TI-02',
+        new RegExp(
+          `<${escapedTag}\\b[^>]*\\blabelText\\s*=`
+        ).test(branch),
+        'TextInput labelText property',
+        'Checks whether the Carbon TextInput has a labelText property.'
+      )
+    );
+
+    rules.push(
+      check(
+        'TI-05',
+        new RegExp(
+          `<${escapedTag}\\b[^>]*\\bplaceholder\\s*=`
+        ).test(branch),
+        'TextInput placeholder property',
+        'Checks whether the Carbon TextInput has a placeholder property.'
+      )
+    );
+  }
+
+  if (component === 'Checkbox') {
+    rules.push(
+      check(
+        'CB-02',
+        new RegExp(
+          `<${escapedTag}\\b[^>]*\\blabelText\\s*=`
+        ).test(branch),
+        'Checkbox labelText property',
+        'Checks whether the Carbon Checkbox has a labelText property.'
+      )
+    );
+  }
+
+  return buildPrediction(caseId, component, rules);
 }
 
 function main(): void {
@@ -279,23 +311,9 @@ function main(): void {
     );
   }
 
-  const cases: Array<{
-    caseId: string;
-    component: 'Button' | 'TextInput' | 'Checkbox';
-  }> = [
-    { caseId: 'P01', component: 'Button' },
-    { caseId: 'P02', component: 'Button' },
-    { caseId: 'P03', component: 'Button' },
-    { caseId: 'P04', component: 'TextInput' },
-    { caseId: 'P05', component: 'TextInput' },
-    { caseId: 'P06', component: 'TextInput' },
-    { caseId: 'P07', component: 'Checkbox' },
-    { caseId: 'P08', component: 'Checkbox' },
-    { caseId: 'P09', component: 'Checkbox' },
-  ];
-
-  const predictions = cases.map(({ caseId, component }) =>
-    evaluateCase(source, caseId, component)
+  const predictions = CASES.map(
+    ({ caseId, component, carbonRequired }) =>
+      evaluateCase(source, caseId, component, carbonRequired)
   );
 
   fs.mkdirSync(path.dirname(OUTPUT_PATH), { recursive: true });
@@ -321,9 +339,11 @@ function main(): void {
   console.log(`Cases evaluated: ${predictions.length}`);
 
   for (const prediction of predictions) {
-    console.log(
-      `${prediction.caseId}: ${prediction.prediction}`
-    );
+    console.log(`${prediction.caseId}: ${prediction.prediction}`);
+
+    for (const rule of prediction.rules) {
+      console.log(`  ${rule.ruleId}: ${rule.outcome}`);
+    }
   }
 }
 

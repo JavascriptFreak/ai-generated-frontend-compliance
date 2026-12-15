@@ -15,14 +15,14 @@
         {
           "ruleId": "BTN-01",
           "outcome": "pass",
-          "evidence": "isP01 ? Carbon Button : native HTML button",
-          "rationale": "Case P01 selects the required Carbon Button branch."
+          "evidence": "Carbon Button appears in P01.",
+          "rationale": "The required Carbon Button is used in this case."
         },
         {
           "ruleId": "BTN-04",
           "outcome": "pass",
-          "evidence": "Required label: Submit",
-          "rationale": "Checks whether the Carbon Button provides the required label."
+          "evidence": "Expected label: Submit",
+          "rationale": "Checks whether the Carbon Button provides the required Submit label."
         }
       ],
       "evaluator": "structural-only"
@@ -35,8 +35,8 @@
         {
           "ruleId": "BTN-01",
           "outcome": "violation",
-          "evidence": "isP01 ? Carbon Button : native HTML button",
-          "rationale": "Case P02 selects a native HTML element instead of the required Carbon Button."
+          "evidence": "Native HTML control appears in P02.",
+          "rationale": "This case requires Carbon Button, but its branch does not contain it."
         }
       ],
       "evaluator": "structural-only"
@@ -49,8 +49,8 @@
         {
           "ruleId": "BTN-01",
           "outcome": "violation",
-          "evidence": "isP01 ? Carbon Button : native HTML button",
-          "rationale": "Case P03 selects a native HTML element instead of the required Carbon Button."
+          "evidence": "Native HTML control appears in P03.",
+          "rationale": "This case requires Carbon Button, but its branch does not contain it."
         }
       ],
       "evaluator": "structural-only"
@@ -63,20 +63,20 @@
         {
           "ruleId": "TI-01",
           "outcome": "pass",
-          "evidence": "isP05 ? native HTML input : Carbon TextInput",
-          "rationale": "Case P04 selects the required Carbon TextInput branch."
+          "evidence": "Carbon TextInput appears in P04.",
+          "rationale": "The required Carbon TextInput is used in this case."
         },
         {
           "ruleId": "TI-02",
           "outcome": "pass",
           "evidence": "TextInput labelText property",
-          "rationale": "Checks whether a labelText property is supplied."
+          "rationale": "Checks whether the Carbon TextInput has a labelText property."
         },
         {
           "ruleId": "TI-05",
           "outcome": "pass",
           "evidence": "TextInput placeholder property",
-          "rationale": "Checks whether the input placeholder is configured."
+          "rationale": "Checks whether the Carbon TextInput has a placeholder property."
         }
       ],
       "evaluator": "structural-only"
@@ -89,8 +89,8 @@
         {
           "ruleId": "TI-01",
           "outcome": "violation",
-          "evidence": "isP05 ? native HTML input : Carbon TextInput",
-          "rationale": "Case P05 selects a native HTML element instead of the required Carbon TextInput."
+          "evidence": "Native HTML control appears in P05.",
+          "rationale": "This case requires Carbon TextInput, but its branch does not contain it."
         }
       ],
       "evaluator": "structural-only"
@@ -98,25 +98,13 @@
     {
       "caseId": "P06",
       "component": "TextInput",
-      "prediction": "compliant",
+      "prediction": "violation",
       "rules": [
         {
           "ruleId": "TI-01",
-          "outcome": "pass",
-          "evidence": "isP05 ? native HTML input : Carbon TextInput",
-          "rationale": "Case P06 selects the required Carbon TextInput branch."
-        },
-        {
-          "ruleId": "TI-02",
-          "outcome": "pass",
-          "evidence": "TextInput labelText property",
-          "rationale": "Checks whether a labelText property is supplied."
-        },
-        {
-          "ruleId": "TI-05",
-          "outcome": "pass",
-          "evidence": "TextInput placeholder property",
-          "rationale": "Checks whether the input placeholder is configured."
+          "outcome": "violation",
+          "evidence": "Native HTML control appears in P06.",
+          "rationale": "This case requires Carbon TextInput, but its branch does not contain it."
         }
       ],
       "evaluator": "structural-only"
@@ -129,8 +117,8 @@
         {
           "ruleId": "CB-01",
           "outcome": "pass",
-          "evidence": "isP08 ? native HTML checkbox : Carbon Checkbox",
-          "rationale": "Case P07 selects the required Carbon Checkbox branch."
+          "evidence": "Carbon Checkbox appears in P07.",
+          "rationale": "The required Carbon Checkbox is used in this case."
         },
         {
           "ruleId": "CB-02",
@@ -149,8 +137,8 @@
         {
           "ruleId": "CB-01",
           "outcome": "violation",
-          "evidence": "isP08 ? native HTML checkbox : Carbon Checkbox",
-          "rationale": "Case P08 selects a native HTML element instead of the required Carbon Checkbox."
+          "evidence": "Native HTML control appears in P08.",
+          "rationale": "This case requires Carbon Checkbox, but its branch does not contain it."
         }
       ],
       "evaluator": "structural-only"
@@ -158,19 +146,13 @@
     {
       "caseId": "P09",
       "component": "Checkbox",
-      "prediction": "compliant",
+      "prediction": "violation",
       "rules": [
         {
           "ruleId": "CB-01",
-          "outcome": "pass",
-          "evidence": "isP08 ? native HTML checkbox : Carbon Checkbox",
-          "rationale": "Case P09 selects the required Carbon Checkbox branch."
-        },
-        {
-          "ruleId": "CB-02",
-          "outcome": "pass",
-          "evidence": "Checkbox labelText property",
-          "rationale": "Checks whether the Carbon Checkbox has a labelText property."
+          "outcome": "violation",
+          "evidence": "Native HTML control appears in P09.",
+          "rationale": "This case requires Carbon Checkbox, but its branch does not contain it."
         }
       ],
       "evaluator": "structural-only"

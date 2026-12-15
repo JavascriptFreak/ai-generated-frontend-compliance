@@ -2,7 +2,7 @@
   "schemaVersion": "1.0.0",
   "experiment": "carbon-design-system-compliance-pilot",
   "generationStatus": "draft",
-  "generatedAt": "2026-12-13T14:26:38.652Z",
+  "generatedAt": "2026-12-15T11:21:35.340Z",
   "sources": [
     "src/docs/pilot/pilot-task-catalog.md",
     "src/docs/pilot/ground-truth-examples.md",
@@ -19,7 +19,7 @@
       "route": null,
       "implementationPath": "src/App.tsx",
       "expected": {
-        "label": "Submit",
+        "label": "setButtonMessage('Button clicked!')}> Submit",
         "expectedText": null,
         "placeholder": null,
         "inputValue": null,
@@ -58,7 +58,7 @@
       "route": null,
       "implementationPath": "src/App.tsx",
       "expected": {
-        "label": "Submit",
+        "label": "setButtonMessage('Button clicked!')}> Submit",
         "expectedText": null,
         "placeholder": null,
         "inputValue": null,
@@ -96,7 +96,7 @@
       "route": null,
       "implementationPath": "src/App.tsx",
       "expected": {
-        "label": "Submit",
+        "label": "setButtonMessage('Button clicked!')}> Submit",
         "expectedText": null,
         "placeholder": null,
         "inputValue": null,
@@ -134,7 +134,7 @@
       "route": null,
       "implementationPath": "src/App.tsx",
       "expected": {
-        "label": null,
+        "label": "Username",
         "expectedText": null,
         "placeholder": "Enter your username",
         "inputValue": null,
@@ -157,7 +157,6 @@
       "status": "needs-review",
       "unresolved": [
         "route",
-        "expected.label",
         "expected.inputValue",
         "specification.initialUiState",
         "specification.expectedUiState",
@@ -174,7 +173,7 @@
       "route": null,
       "implementationPath": "src/App.tsx",
       "expected": {
-        "label": null,
+        "label": "Username",
         "expectedText": null,
         "placeholder": "Enter your username",
         "inputValue": null,
@@ -196,7 +195,6 @@
       "status": "needs-review",
       "unresolved": [
         "route",
-        "expected.label",
         "expected.inputValue",
         "specification.initialUiState",
         "specification.expectedUiState",
@@ -213,7 +211,7 @@
       "route": null,
       "implementationPath": "src/App.tsx",
       "expected": {
-        "label": null,
+        "label": "Username",
         "expectedText": null,
         "placeholder": "Enter your username",
         "inputValue": null,
@@ -236,7 +234,6 @@
       "status": "needs-review",
       "unresolved": [
         "route",
-        "expected.label",
         "expected.inputValue",
         "specification.initialUiState",
         "specification.expectedUiState",
@@ -363,6 +360,6 @@
     "includedCases": 9,
     "ready": 0,
     "needsReview": 9,
-    "unresolvedFields": 54
+    "unresolvedFields": 51
   }
 }
