@@ -14,8 +14,20 @@ const PLAYWRIGHT_JSON = path.join(
   "test-results/results.json",
 );
 
+const STRUCTURAL_PREDICTIONS_JSON = path.join(
+  ROOT,
+  "src/docs/pilot/generated/structural-only-predictions.json",
+);
+
+const FUNCTIONAL_PREDICTIONS_JSON = path.join(
+  ROOT,
+  "src/docs/pilot/generated/functional-aware-predictions.json",
+);
+
 const REQUIRED_HEADERS = [
   "case",
+  "structural-only prediction",
+  "functional-aware prediction",
   "browser-test outcome",
   "evidence path",
   "error or uncertainty reason",
@@ -26,6 +38,23 @@ type BrowserOutcome =
   | "FAIL"
   | "INCONCLUSIVE"
   | "NOT RUN";
+
+type StructuralPrediction =
+  | "Compliant"
+  | "Violation"
+  | "Uncertain"
+  | "Pending";
+
+type FunctionalPrediction =
+  | "Compliant"
+  | "Violation"
+  | "Equivalent alternative"
+  | "Structural violation, behavior equivalent"
+  | "Structurally compliant, behavior preserved"
+  | "Uncertain"
+  | "Pending";
+
+type JsonObject = Record<string, unknown>;
 
 interface PlaywrightError {
   message?: string;
@@ -77,6 +106,8 @@ interface TableLocation {
   outcomeIndex: number;
   evidenceIndex: number;
   reasonIndex: number;
+  structuralPredictionIndex: number;
+  functionalPredictionIndex: number;
 }
 
 function normalize(value: string): string {
@@ -202,13 +233,21 @@ function locateTable(lines: string[]): TableLocation {
       (header) =>
         header.includes("error or uncertainty reason"),
     );
+    const structuralPredictionIndex = normalizedHeaders.findIndex(
+      (header) => header === "structural-only prediction",
+    );
+    const functionalPredictionIndex = normalizedHeaders.findIndex(
+      (header) => header === "functional-aware prediction",
+    );
 
-    // Permit additional columns, including a ninth column.
+    // Require both prediction columns as well as browser evidence columns.
     if (
       caseIndex < 0 ||
       outcomeIndex < 0 ||
       evidenceIndex < 0 ||
-      reasonIndex < 0
+      reasonIndex < 0 ||
+      structuralPredictionIndex < 0 ||
+      functionalPredictionIndex < 0
     ) {
       continue;
     }
@@ -249,6 +288,8 @@ function locateTable(lines: string[]): TableLocation {
       outcomeIndex,
       evidenceIndex,
       reasonIndex,
+      structuralPredictionIndex,
+      functionalPredictionIndex,
     };
   }
 
@@ -413,9 +454,270 @@ function loadResults(): Map<string, CaseResult> {
   return results;
 }
 
+
+function isObject(value: unknown): value is JsonObject {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function canonicalCaseId(value: unknown): string | null {
+  if (typeof value !== "string" && typeof value !== "number") return null;
+  return extractCaseId(String(value));
+}
+
+function predictionFromValue(
+  value: unknown,
+  kind: "structural" | "functional",
+): StructuralPrediction | FunctionalPrediction | null {
+  if (typeof value === "boolean") {
+    return value ? "Violation" : "Compliant";
+  }
+
+  if (typeof value !== "string") return null;
+
+  const normalized = value
+  .trim()
+  .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+  .toLowerCase()
+  .replace(/[_-]+/g, " ")
+  .replace(/\s+/g, " ");
+
+  if (
+    !normalized ||
+    ["pending", "not evaluated", "not run", "n/a"].includes(normalized)
+  ) {
+    return "Pending";
+  }
+
+  if (
+    ["uncertain", "unknown", "inconclusive", "needs review", "needs-review"]
+      .includes(normalized)
+  ) {
+    return "Uncertain";
+  }
+
+  // Combined classifications are functional-aware outcomes, not structural labels.
+  if (kind === "functional") {
+    if (
+      [
+        "structural violation behavior equivalent",
+        "violation behavior equivalent",
+      ].includes(normalized)
+    ) {
+      return "Structural violation, behavior equivalent";
+    }
+
+    if (
+      [
+        "structurally compliant behavior preserved",
+        "structural compliant behavior preserved",
+        "structural compliance behavior preserved",
+      ].includes(normalized)
+    ) {
+      return "Structurally compliant, behavior preserved";
+    }
+
+    if (
+      [
+        "equivalent alternative",
+        "equivalent",
+        "functionally equivalent",
+        "alternative equivalent",
+      ].includes(normalized)
+    ) {
+      return "Equivalent alternative";
+    }
+  }
+
+  if (
+    ["compliant", "compliance", "pass", "passed", "conformant", "no violation"]
+      .includes(normalized)
+  ) {
+    return "Compliant";
+  }
+
+  if (
+    [
+      "violation",
+      "non compliant",
+      "noncompliant",
+      "not compliant",
+      "fail",
+      "failed",
+      "non conformant",
+    ].includes(normalized)
+  ) {
+    return "Violation";
+  }
+
+  return null;
+}
+
+function caseIdInObject(object: JsonObject): string | null {
+  const keys = ["case", "caseid", "case_id", "pilotcase", "pilot_case", "id", "casekey"];
+  for (const [key, value] of Object.entries(object)) {
+    if (keys.includes(key.toLowerCase().replace(/[-\s]/g, ""))) {
+      const id = canonicalCaseId(value);
+      if (id) return id;
+    }
+  }
+  return null;
+}
+
+
+function candidatePrediction(
+  object: JsonObject,
+  kind: "structural" | "functional",
+): StructuralPrediction | FunctionalPrediction | null {
+  const normalizeKey = (key: string) =>
+    key.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+  const preferred = kind === "structural"
+    ? [
+        "structuralprediction",
+        "prediction",
+        "predicted",
+        "predictedlabel",
+        "classification",
+        "predictedclass",
+        "decision",
+        "label",
+        "result",
+      ]
+    : [
+        "functionalawareprediction",
+        "functionawareprediction",
+        "functionalprediction",
+        "combinedclassification",
+        "prediction",
+        "predicted",
+        "predictedlabel",
+        "classification",
+        "predictedclass",
+        "decision",
+        "label",
+        "result",
+      ];
+
+  const entries = Object.entries(object);
+
+  for (const key of preferred) {
+    const entry = entries.find(
+      ([actualKey]) => normalizeKey(actualKey) === key,
+    );
+
+    if (!entry) continue;
+
+    const value = entry[1];
+
+    if (isObject(value)) {
+      for (const nestedKey of [
+        "label",
+        "classification",
+        "prediction",
+        "result",
+        "status",
+        "outcome",
+      ]) {
+        const nestedEntry = Object.entries(value).find(
+          ([actualKey]) => normalizeKey(actualKey) === nestedKey,
+        );
+
+        if (!nestedEntry) continue;
+
+        const parsed = predictionFromValue(nestedEntry[1], kind);
+        if (parsed) return parsed;
+      }
+    } else {
+      const parsed = predictionFromValue(value, kind);
+      if (parsed) return parsed;
+    }
+  }
+
+  // Fallback: inspect nested prediction records, excluding ground truth
+  // and explanatory metadata.
+  for (const [key, value] of entries) {
+    if (/ground.?truth|truth|evidence|rule|reason|metric/i.test(key)) {
+      continue;
+    }
+
+    if (!isObject(value)) continue;
+
+    for (const nestedKey of [
+      "label",
+      "classification",
+      "prediction",
+      "result",
+      "status",
+      "outcome",
+    ]) {
+      const nestedEntry = Object.entries(value).find(
+        ([actualKey]) => normalizeKey(actualKey) === nestedKey,
+      );
+
+      if (!nestedEntry) continue;
+
+      const parsed = predictionFromValue(nestedEntry[1], kind);
+      if (parsed) return parsed;
+    }
+  }
+
+  return null;
+}
+
+
+function loadPredictions<T extends StructuralPrediction | FunctionalPrediction>(
+  filePath: string,
+  kind: "structural" | "functional",
+): Map<string, T> {
+  if (!fs.existsSync(filePath)) {
+    throw new Error(
+      `Missing ${path.relative(ROOT, filePath)}. Run the corresponding evaluator first.`,
+    );
+  }
+
+  const data: unknown = JSON.parse(fs.readFileSync(filePath, "utf8"));
+  const output = new Map<string, T>();
+
+  function visit(value: unknown, parentKey?: string): void {
+    if (Array.isArray(value)) {
+      for (const item of value) visit(item);
+      return;
+    }
+    if (!isObject(value)) return;
+
+    // Support evaluator formats that map case IDs directly to prediction objects.
+    const keyedId = canonicalCaseId(parentKey);
+    if (keyedId) {
+      const parsed = predictionFromValue(value, kind) ?? candidatePrediction(value, kind);
+      if (parsed) output.set(keyedId, parsed as T);
+    }
+
+    const id = caseIdInObject(value);
+    if (id) {
+      const parsed = candidatePrediction(value, kind);
+      if (parsed) output.set(id, parsed as T);
+    }
+
+    for (const [key, child] of Object.entries(value)) {
+      if (isObject(child) || Array.isArray(child)) visit(child, key);
+    }
+  }
+
+  visit(data);
+  if (output.size === 0) {
+    throw new Error(
+      `Could not extract any ${kind} predictions from ${path.relative(ROOT, filePath)}. ` +
+        "Check the evaluator JSON schema; no Markdown changes were made.",
+    );
+  }
+  return output;
+}
+
 function updateMarkdown(
   markdown: string,
   results: Map<string, CaseResult>,
+  structuralPredictions: Map<string, StructuralPrediction>,
+  functionalPredictions: Map<string, FunctionalPrediction>,
 ): string {
   const lines = markdown.split(/\r?\n/);
   const table = locateTable(lines);
@@ -463,8 +765,12 @@ function updateMarkdown(
       );
     }
 
-    // Update ONLY browser-related columns.
-    // Ground truth and both evaluator predictions remain unchanged.
+    // Update evaluator predictions and browser evidence only.
+    // Ground-truth columns are deliberately never modified.
+    cells[table.structuralPredictionIndex] =
+      structuralPredictions.get(id) ?? "Pending";
+    cells[table.functionalPredictionIndex] =
+      functionalPredictions.get(id) ?? "Pending";
     cells[table.outcomeIndex] = result.outcome;
     cells[table.evidenceIndex] = result.evidence;
     cells[table.reasonIndex] = result.reason;
@@ -500,7 +806,16 @@ function main(): void {
   // Load and validate everything before writing the Markdown file.
   const original = fs.readFileSync(RESULTS_MD, "utf8");
   const results = loadResults();
-  const updated = updateMarkdown(original, results);
+  const structuralPredictions =
+    loadPredictions<StructuralPrediction>(STRUCTURAL_PREDICTIONS_JSON, "structural");
+  const functionalPredictions =
+    loadPredictions<FunctionalPrediction>(FUNCTIONAL_PREDICTIONS_JSON, "functional");
+  const updated = updateMarkdown(
+    original,
+    results,
+    structuralPredictions,
+    functionalPredictions,
+  );
 
   if (updated === original) {
     console.log("Pilot results are already up to date.");
@@ -517,10 +832,21 @@ function main(): void {
     console.log(`${id}: ${result.outcome}`);
   }
 
-  console.log(
-    "\nGround-truth labels and evaluator predictions were preserved.",
-  );
+  console.log("\nStructural-only predictions:");
+  for (let i = 1; i <= 9; i++) {
+    const id = `P${String(i).padStart(2, "0")}`;
+    console.log(`${id}: ${structuralPredictions.get(id) ?? "Pending"}`);
+  }
 
+  console.log("\nFunctional-aware predictions:");
+  for (let i = 1; i <= 9; i++) {
+    const id = `P${String(i).padStart(2, "0")}`;
+    console.log(`${id}: ${functionalPredictions.get(id) ?? "Pending"}`);
+  }
+
+  console.log(
+    "\nGround-truth labels were preserved; predictions and browser outcomes were updated from generated evidence.",
+  );
   console.log(
     "Note: Browser-test outcomes do not establish design-system compliance.",
   );

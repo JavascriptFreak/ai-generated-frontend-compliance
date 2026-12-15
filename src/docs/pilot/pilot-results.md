@@ -41,15 +41,15 @@ The ground-truth labels must be established independently of both evaluators.
 
 | Case | Ground-truth structural label | Ground-truth functional equivalence | Structural-only prediction | Functional-aware prediction | Browser-test outcome | Evidence path | Error or uncertainty reason |
 |---|---|---|---|---|---|---|---|
-| P01 | Compliant | Equivalent | Provisional | Pending | PASS | test-results/results.json | All recorded Playwright assertions passed. |
-| P02 | Pending | Pending | Pending | Pending | PASS | test-results/results.json | All recorded Playwright assertions passed. |
-| P03 | non_compliant | not_equivalent | Pending | Pending | PASS | test-results/results.json | All recorded Playwright assertions passed. |
-| P04 | Compliant | Equivalent | Pending | Pending | PASS | test-results/results.json | All recorded Playwright assertions passed. |
-| P05 | Non-compliant | Equivalent | Pending | Pending | PASS | test-results/results.json | All recorded Playwright assertions passed. |
-| P06 | Compliant | Not equivalent | Pending | Pending | PASS | test-results/results.json | All recorded Playwright assertions passed. |
-| P07 | Compliant | Equivalent | Pending | Pending | PASS | test-results/results.json | All recorded Playwright assertions passed. |
-| P08 | Non-compliant | Equivalent | Pending | Pending | PASS | test-results/results.json | All recorded Playwright assertions passed. |
-| P09 | Compliant | Not equivalent | Pending | Pending | PASS | test-results/results.json | All recorded Playwright assertions passed. |
+| P01 | Compliant | Equivalent | Compliant | Structurally compliant, behavior preserved | PASS | test-results/results.json | All recorded Playwright assertions passed. |
+| P02 | Violation | Equivalent | Violation | Structural violation, behavior equivalent | PASS | test-results/results.json | All recorded Playwright assertions passed. |
+| P03 | non_compliant | not_equivalent | Violation | Pending | PASS | test-results/results.json | All recorded Playwright assertions passed. |
+| P04 | Compliant | Equivalent | Compliant | Structurally compliant, behavior preserved | PASS | test-results/results.json | All recorded Playwright assertions passed. |
+| P05 | Non-compliant | Equivalent | Violation | Structural violation, behavior equivalent | PASS | test-results/results.json | All recorded Playwright assertions passed. |
+| P06 | Compliant | Not equivalent | Violation | Pending | PASS | test-results/results.json | All recorded Playwright assertions passed. |
+| P07 | Compliant | Equivalent | Compliant | Structurally compliant, behavior preserved | PASS | test-results/results.json | All recorded Playwright assertions passed. |
+| P08 | Non-compliant | Equivalent | Violation | Structural violation, behavior equivalent | PASS | test-results/results.json | All recorded Playwright assertions passed. |
+| P09 | Compliant | Not equivalent | Violation | Pending | PASS | test-results/results.json | All recorded Playwright assertions passed. |
 
 ## 4. Browser-Test Evidence
 
