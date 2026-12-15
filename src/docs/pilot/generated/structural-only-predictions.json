@@ -1,0 +1,161 @@
+{
+  "evaluator": "structural-only",
+  "method": "static-source-rule-checks",
+  "sourceFile": "src/App.tsx",
+  "rulebookFile": "src/docs/rulebook/structural-rules.md",
+  "groundTruthUsed": false,
+  "playwrightResultsUsed": false,
+  "casesEvaluated": 9,
+  "predictions": [
+    {
+      "caseId": "P01",
+      "component": "Button",
+      "prediction": "compliant",
+      "rules": [
+        {
+          "ruleId": "BTN-01",
+          "outcome": "pass",
+          "evidence": "Carbon Button appears in P01.",
+          "rationale": "The required Carbon Button is used in this case."
+        },
+        {
+          "ruleId": "BTN-04",
+          "outcome": "pass",
+          "evidence": "Expected label: Submit",
+          "rationale": "Checks whether the Carbon Button provides the required Submit label."
+        }
+      ],
+      "evaluator": "structural-only"
+    },
+    {
+      "caseId": "P02",
+      "component": "Button",
+      "prediction": "violation",
+      "rules": [
+        {
+          "ruleId": "BTN-01",
+          "outcome": "violation",
+          "evidence": "Native HTML control appears in P02.",
+          "rationale": "This case requires Carbon Button, but its branch does not contain it."
+        }
+      ],
+      "evaluator": "structural-only"
+    },
+    {
+      "caseId": "P03",
+      "component": "Button",
+      "prediction": "violation",
+      "rules": [
+        {
+          "ruleId": "BTN-01",
+          "outcome": "violation",
+          "evidence": "Native HTML control appears in P03.",
+          "rationale": "This case requires Carbon Button, but its branch does not contain it."
+        }
+      ],
+      "evaluator": "structural-only"
+    },
+    {
+      "caseId": "P04",
+      "component": "TextInput",
+      "prediction": "compliant",
+      "rules": [
+        {
+          "ruleId": "TI-01",
+          "outcome": "pass",
+          "evidence": "Carbon TextInput appears in P04.",
+          "rationale": "The required Carbon TextInput is used in this case."
+        },
+        {
+          "ruleId": "TI-02",
+          "outcome": "pass",
+          "evidence": "TextInput labelText property",
+          "rationale": "Checks whether the Carbon TextInput has a labelText property."
+        },
+        {
+          "ruleId": "TI-05",
+          "outcome": "pass",
+          "evidence": "TextInput placeholder property",
+          "rationale": "Checks whether the Carbon TextInput has a placeholder property."
+        }
+      ],
+      "evaluator": "structural-only"
+    },
+    {
+      "caseId": "P05",
+      "component": "TextInput",
+      "prediction": "violation",
+      "rules": [
+        {
+          "ruleId": "TI-01",
+          "outcome": "violation",
+          "evidence": "Native HTML control appears in P05.",
+          "rationale": "This case requires Carbon TextInput, but its branch does not contain it."
+        }
+      ],
+      "evaluator": "structural-only"
+    },
+    {
+      "caseId": "P06",
+      "component": "TextInput",
+      "prediction": "violation",
+      "rules": [
+        {
+          "ruleId": "TI-01",
+          "outcome": "violation",
+          "evidence": "Native HTML control appears in P06.",
+          "rationale": "This case requires Carbon TextInput, but its branch does not contain it."
+        }
+      ],
+      "evaluator": "structural-only"
+    },
+    {
+      "caseId": "P07",
+      "component": "Checkbox",
+      "prediction": "compliant",
+      "rules": [
+        {
+          "ruleId": "CB-01",
+          "outcome": "pass",
+          "evidence": "Carbon Checkbox appears in P07.",
+          "rationale": "The required Carbon Checkbox is used in this case."
+        },
+        {
+          "ruleId": "CB-02",
+          "outcome": "pass",
+          "evidence": "Checkbox labelText property",
+          "rationale": "Checks whether the Carbon Checkbox has a labelText property."
+        }
+      ],
+      "evaluator": "structural-only"
+    },
+    {
+      "caseId": "P08",
+      "component": "Checkbox",
+      "prediction": "violation",
+      "rules": [
+        {
+          "ruleId": "CB-01",
+          "outcome": "violation",
+          "evidence": "Native HTML control appears in P08.",
+          "rationale": "This case requires Carbon Checkbox, but its branch does not contain it."
+        }
+      ],
+      "evaluator": "structural-only"
+    },
+    {
+      "caseId": "P09",
+      "component": "Checkbox",
+      "prediction": "violation",
+      "rules": [
+        {
+          "ruleId": "CB-01",
+          "outcome": "violation",
+          "evidence": "Native HTML control appears in P09.",
+          "rationale": "This case requires Carbon Checkbox, but its branch does not contain it."
+        }
+      ],
+      "evaluator": "structural-only"
+    }
+  ]
+}

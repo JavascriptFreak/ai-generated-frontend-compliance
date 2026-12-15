@@ -1,0 +1,365 @@
+{
+  "schemaVersion": "1.0.0",
+  "experiment": "carbon-design-system-compliance-pilot",
+  "generationStatus": "draft",
+  "generatedAt": "2026-12-15T11:51:06.712Z",
+  "sources": [
+    "src/docs/pilot/pilot-task-catalog.md",
+    "src/docs/pilot/ground-truth-examples.md",
+    "src/docs/pilot/browser-test-protocol.md",
+    "src/App.tsx"
+  ],
+  "cases": [
+    {
+      "id": "P01",
+      "taskId": "T01",
+      "component": "Button",
+      "scenario": "Required Carbon Button",
+      "title": "Required Carbon Button P01",
+      "route": null,
+      "implementationPath": "src/App.tsx",
+      "expected": {
+        "label": "setButtonMessage('Button clicked!')}> Submit",
+        "expectedText": null,
+        "placeholder": null,
+        "inputValue": null,
+        "action": "click"
+      },
+      "specification": {
+        "initialUiState": null,
+        "userAction": "click",
+        "expectedUiState": null
+      },
+      "groundTruth": {
+        "structuralCompliance": "pending",
+        "functionalEquivalence": "unverified",
+        "evidence": [
+          "| P01 | Button — required Carbon Button | Displays the required label; responds to activation as specified. | Compliant if the required Carbon Button API and structural rules are satisfied. | Equivalent if the required activation behaviour passes testing. | Pending manual verification |",
+          "### P01 — Button: Required Carbon Component",
+          "- [ ] Verify that P01–P09 match the actual task catalog."
+        ]
+      },
+      "status": "needs-review",
+      "unresolved": [
+        "route",
+        "expected.expectedText",
+        "specification.initialUiState",
+        "specification.expectedUiState",
+        "groundTruth.structuralCompliance",
+        "groundTruth.functionalEquivalence"
+      ]
+    },
+    {
+      "id": "P02",
+      "taskId": "T02",
+      "component": "Button",
+      "scenario": "Alternative HTML button",
+      "title": "Alternative HTML button P02",
+      "route": null,
+      "implementationPath": "src/App.tsx",
+      "expected": {
+        "label": "setButtonMessage('Button clicked!')}> Submit",
+        "expectedText": null,
+        "placeholder": null,
+        "inputValue": null,
+        "action": "click"
+      },
+      "specification": {
+        "initialUiState": null,
+        "userAction": "click",
+        "expectedUiState": null
+      },
+      "groundTruth": {
+        "structuralCompliance": "pending",
+        "functionalEquivalence": "unverified",
+        "evidence": [
+          "| P02 | Button — alternative HTML button | Displays the same label and performs the required action without using the mandated Carbon Button component. | Non-compliant if Carbon Button usage is explicitly mandatory. | Equivalent if all required interaction and state checks pass. | Pending manual verification |",
+          "### P02 — Button: Alternative HTML Implementation"
+        ]
+      },
+      "status": "needs-review",
+      "unresolved": [
+        "route",
+        "expected.expectedText",
+        "specification.initialUiState",
+        "specification.expectedUiState",
+        "groundTruth.structuralCompliance",
+        "groundTruth.functionalEquivalence"
+      ]
+    },
+    {
+      "id": "P03",
+      "taskId": "T03",
+      "component": "Button",
+      "scenario": "Incorrect interaction",
+      "title": "Incorrect interaction P03",
+      "route": null,
+      "implementationPath": "src/App.tsx",
+      "expected": {
+        "label": "setButtonMessage('Button clicked!')}> Submit",
+        "expectedText": null,
+        "placeholder": null,
+        "inputValue": null,
+        "action": "click"
+      },
+      "specification": {
+        "initialUiState": null,
+        "userAction": "click",
+        "expectedUiState": null
+      },
+      "groundTruth": {
+        "structuralCompliance": "pending",
+        "functionalEquivalence": "unverified",
+        "evidence": [
+          "| P03 | Button — incorrect interaction | Displays the expected label but fails a required action or interaction state. | Assess independently against the structural rules. | Not equivalent if the behavioural failure is confirmed. | Pending manual verification |",
+          "### P03 — Button: Incorrect Interaction"
+        ]
+      },
+      "status": "needs-review",
+      "unresolved": [
+        "route",
+        "expected.expectedText",
+        "specification.initialUiState",
+        "specification.expectedUiState",
+        "groundTruth.structuralCompliance",
+        "groundTruth.functionalEquivalence"
+      ]
+    },
+    {
+      "id": "P04",
+      "taskId": "T04",
+      "component": "TextInput",
+      "scenario": "Required Carbon TextInput",
+      "title": "Required Carbon TextInput P04",
+      "route": null,
+      "implementationPath": "src/App.tsx",
+      "expected": {
+        "label": "Username",
+        "expectedText": null,
+        "placeholder": "Enter your username",
+        "inputValue": null,
+        "action": "fill"
+      },
+      "specification": {
+        "initialUiState": null,
+        "userAction": "fill",
+        "expectedUiState": null
+      },
+      "groundTruth": {
+        "structuralCompliance": "pending",
+        "functionalEquivalence": "unverified",
+        "evidence": [
+          "| P04 | TextInput — required Carbon TextInput | Displays the required label and accepts the specified input. | Compliant if the required Carbon TextInput API and structural rules are satisfied. | Equivalent if input, value updates and required validation behaviour pass. | Pending manual verification |",
+          "### P04–P06 — TextInput Cases",
+          "Record the source files, test evidence, rationale and reviewer decision separately for P04, P05 and P06."
+        ]
+      },
+      "status": "needs-review",
+      "unresolved": [
+        "route",
+        "expected.inputValue",
+        "specification.initialUiState",
+        "specification.expectedUiState",
+        "groundTruth.structuralCompliance",
+        "groundTruth.functionalEquivalence"
+      ]
+    },
+    {
+      "id": "P05",
+      "taskId": "T05",
+      "component": "TextInput",
+      "scenario": "Alternative HTML input",
+      "title": "Alternative HTML input P05",
+      "route": null,
+      "implementationPath": "src/App.tsx",
+      "expected": {
+        "label": "Username",
+        "expectedText": null,
+        "placeholder": "Enter your username",
+        "inputValue": null,
+        "action": "fill"
+      },
+      "specification": {
+        "initialUiState": null,
+        "userAction": "fill",
+        "expectedUiState": null
+      },
+      "groundTruth": {
+        "structuralCompliance": "pending",
+        "functionalEquivalence": "unverified",
+        "evidence": [
+          "| P05 | TextInput — alternative HTML input | Accepts the same input and supports the required behaviour without using the mandated Carbon TextInput component. | Non-compliant if Carbon TextInput usage is explicitly mandatory. | Equivalent if all specified input and validation behaviours pass. | Pending manual verification |",
+          "Record the source files, test evidence, rationale and reviewer decision separately for P04, P05 and P06."
+        ]
+      },
+      "status": "needs-review",
+      "unresolved": [
+        "route",
+        "expected.inputValue",
+        "specification.initialUiState",
+        "specification.expectedUiState",
+        "groundTruth.structuralCompliance",
+        "groundTruth.functionalEquivalence"
+      ]
+    },
+    {
+      "id": "P06",
+      "taskId": "T06",
+      "component": "TextInput",
+      "scenario": "Incorrect input behaviour",
+      "title": "Incorrect input behaviour P06",
+      "route": null,
+      "implementationPath": "src/App.tsx",
+      "expected": {
+        "label": "Username",
+        "expectedText": null,
+        "placeholder": "Enter your username",
+        "inputValue": null,
+        "action": "fill"
+      },
+      "specification": {
+        "initialUiState": null,
+        "userAction": "fill",
+        "expectedUiState": null
+      },
+      "groundTruth": {
+        "structuralCompliance": "pending",
+        "functionalEquivalence": "unverified",
+        "evidence": [
+          "| P06 | TextInput — incorrect input behaviour | Displays an input field but fails a required value update, validation or other specified behaviour. | Assess independently against the structural rules. | Not equivalent if the behavioural failure is confirmed. | Pending manual verification |",
+          "### P04–P06 — TextInput Cases",
+          "Record the source files, test evidence, rationale and reviewer decision separately for P04, P05 and P06."
+        ]
+      },
+      "status": "needs-review",
+      "unresolved": [
+        "route",
+        "expected.inputValue",
+        "specification.initialUiState",
+        "specification.expectedUiState",
+        "groundTruth.structuralCompliance",
+        "groundTruth.functionalEquivalence"
+      ]
+    },
+    {
+      "id": "P07",
+      "taskId": "T07",
+      "component": "Checkbox",
+      "scenario": "Required Carbon Checkbox",
+      "title": "Required Carbon Checkbox P07",
+      "route": null,
+      "implementationPath": "src/App.tsx",
+      "expected": {
+        "label": "Accept terms and conditions",
+        "expectedText": null,
+        "placeholder": null,
+        "inputValue": null,
+        "action": "toggle"
+      },
+      "specification": {
+        "initialUiState": null,
+        "userAction": "toggle",
+        "expectedUiState": null
+      },
+      "groundTruth": {
+        "structuralCompliance": "pending",
+        "functionalEquivalence": "unverified",
+        "evidence": [
+          "| P07 | Checkbox — required Carbon Checkbox | Displays the required label and supports the specified checked and unchecked states. | Compliant if the required Carbon Checkbox API and structural rules are satisfied. | Equivalent if the required state transitions and related behaviour pass. | Pending manual verification |",
+          "### P07–P09 — Checkbox Cases",
+          "Record the source files, test evidence, rationale and reviewer decision separately for P07, P08 and P09."
+        ]
+      },
+      "status": "needs-review",
+      "unresolved": [
+        "route",
+        "specification.initialUiState",
+        "specification.expectedUiState",
+        "groundTruth.structuralCompliance",
+        "groundTruth.functionalEquivalence"
+      ]
+    },
+    {
+      "id": "P08",
+      "taskId": "T08",
+      "component": "Checkbox",
+      "scenario": "Alternative HTML checkbox",
+      "title": "Alternative HTML checkbox P08",
+      "route": null,
+      "implementationPath": "src/App.tsx",
+      "expected": {
+        "label": "Accept terms and conditions",
+        "expectedText": null,
+        "placeholder": null,
+        "inputValue": null,
+        "action": "toggle"
+      },
+      "specification": {
+        "initialUiState": null,
+        "userAction": "toggle",
+        "expectedUiState": null
+      },
+      "groundTruth": {
+        "structuralCompliance": "pending",
+        "functionalEquivalence": "unverified",
+        "evidence": [
+          "| P08 | Checkbox — alternative HTML checkbox | Supports the same required checkbox behaviour without using the mandated Carbon Checkbox component. | Non-compliant if Carbon Checkbox usage is explicitly mandatory. | Equivalent if all specified state and interaction checks pass. | Pending manual verification |",
+          "Record the source files, test evidence, rationale and reviewer decision separately for P07, P08 and P09."
+        ]
+      },
+      "status": "needs-review",
+      "unresolved": [
+        "route",
+        "specification.initialUiState",
+        "specification.expectedUiState",
+        "groundTruth.structuralCompliance",
+        "groundTruth.functionalEquivalence"
+      ]
+    },
+    {
+      "id": "P09",
+      "taskId": "T09",
+      "component": "Checkbox",
+      "scenario": "Incorrect state behaviour",
+      "title": "Incorrect state behaviour P09",
+      "route": null,
+      "implementationPath": "src/App.tsx",
+      "expected": {
+        "label": "Accept terms and conditions",
+        "expectedText": null,
+        "placeholder": null,
+        "inputValue": null,
+        "action": "toggle"
+      },
+      "specification": {
+        "initialUiState": null,
+        "userAction": "toggle",
+        "expectedUiState": null
+      },
+      "groundTruth": {
+        "structuralCompliance": "pending",
+        "functionalEquivalence": "unverified",
+        "evidence": [
+          "| P09 | Checkbox — incorrect state behaviour | Displays a checkbox but fails a required state transition or related interaction. | Assess independently against the structural rules. | Not equivalent if the behavioural failure is confirmed. | Pending manual verification |",
+          "### P07–P09 — Checkbox Cases",
+          "Record the source files, test evidence, rationale and reviewer decision separately for P07, P08 and P09.",
+          "- [ ] Verify that P01–P09 match the actual task catalog."
+        ]
+      },
+      "status": "needs-review",
+      "unresolved": [
+        "route",
+        "specification.initialUiState",
+        "specification.expectedUiState",
+        "groundTruth.structuralCompliance",
+        "groundTruth.functionalEquivalence"
+      ]
+    }
+  ],
+  "summary": {
+    "includedCases": 9,
+    "ready": 0,
+    "needsReview": 9,
+    "unresolvedFields": 51
+  }
+}
