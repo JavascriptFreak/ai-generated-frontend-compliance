@@ -1,5 +1,4 @@
-
-import { useState } from 'react';
+import { useEffect, useState } from "react";
 import {
   Button,
   Checkbox,
@@ -7,167 +6,285 @@ import {
   Tag,
   TextInput,
   Tile,
-} from '@carbon/react';
-import './App.css';
+} from "@carbon/react";
+import "./App.css";
 
 type CaseId =
-  | 'P01'
-  | 'P02'
-  | 'P03'
-  | 'P04'
-  | 'P05'
-  | 'P06'
-  | 'P07'
-  | 'P08'
-  | 'P09';
+  | "P01"
+  | "P02"
+  | "P03"
+  | "P04"
+  | "P05"
+  | "P06"
+  | "P07"
+  | "P08"
+  | "P09";
 
 type PilotCase = {
   id: CaseId;
   task: string;
-  component: 'Button' | 'TextInput' | 'Checkbox';
-  implementation: 'Carbon' | 'Native HTML' | 'Defective';
+  component: "Button" | "TextInput" | "Checkbox";
+  implementation: "Carbon" | "Native HTML" | "Defective";
   description: string;
 };
 
+type StructuralMetrics = {
+  totalCases: number;
+  TP: number;
+  FP: number;
+  TN: number;
+  FN: number;
+  precision: number | null;
+  recall: number | null;
+  falsePositiveRate: number | null;
+  falseNegativeRate: number | null;
+  calculatedAt: string;
+};
+
+type MetricsState = {
+  data: StructuralMetrics | null;
+  loading: boolean;
+  error: string | null;
+};
+
+const METRICS_URL = "/metrics/structural-metrics.json";
+
 const pilotCases: PilotCase[] = [
   {
-    id: 'P01',
-    task: 'T01',
-    component: 'Button',
-    implementation: 'Carbon',
-    description: 'Carbon Button with working click and keyboard interaction.',
+    id: "P01",
+    task: "T01",
+    component: "Button",
+    implementation: "Carbon",
+    description:
+      "Carbon Button with working click and keyboard interaction.",
   },
   {
-    id: 'P02',
-    task: 'T02',
-    component: 'Button',
-    implementation: 'Native HTML',
-    description: 'Native HTML button with working click and keyboard interaction.',
+    id: "P02",
+    task: "T02",
+    component: "Button",
+    implementation: "Native HTML",
+    description:
+      "Native HTML button with working click and keyboard interaction.",
   },
   {
-    id: 'P03',
-    task: 'T03',
-    component: 'Button',
-    implementation: 'Defective',
-    description: 'Button is visible and enabled, but clicking produces no success message.',
+    id: "P03",
+    task: "T03",
+    component: "Button",
+    implementation: "Defective",
+    description:
+      "Button is visible and enabled, but clicking produces no success message.",
   },
   {
-    id: 'P04',
-    task: 'T04',
-    component: 'TextInput',
-    implementation: 'Carbon',
-    description: 'Carbon TextInput accepts, retains, and clears user input.',
+    id: "P04",
+    task: "T04",
+    component: "TextInput",
+    implementation: "Carbon",
+    description:
+      "Carbon TextInput accepts, retains, and clears user input.",
   },
   {
-    id: 'P05',
-    task: 'T05',
-    component: 'TextInput',
-    implementation: 'Native HTML',
-    description: 'Native HTML input accepts, retains, and clears user input.',
+    id: "P05",
+    task: "T05",
+    component: "TextInput",
+    implementation: "Native HTML",
+    description:
+      "Native HTML input accepts, retains, and clears user input.",
   },
   {
-    id: 'P06',
-    task: 'T06',
-    component: 'TextInput',
-    implementation: 'Defective',
-    description: 'Input remains empty because changes are not stored in state.',
+    id: "P06",
+    task: "T06",
+    component: "TextInput",
+    implementation: "Defective",
+    description:
+      "Input remains empty because changes are not stored in state.",
   },
   {
-    id: 'P07',
-    task: 'T07',
-    component: 'Checkbox',
-    implementation: 'Carbon',
-    description: 'Carbon Checkbox can be checked and unchecked.',
+    id: "P07",
+    task: "T07",
+    component: "Checkbox",
+    implementation: "Carbon",
+    description: "Carbon Checkbox can be checked and unchecked.",
   },
   {
-    id: 'P08',
-    task: 'T08',
-    component: 'Checkbox',
-    implementation: 'Native HTML',
-    description: 'Native HTML checkbox can be checked and unchecked.',
+    id: "P08",
+    task: "T08",
+    component: "Checkbox",
+    implementation: "Native HTML",
+    description:
+      "Native HTML checkbox can be checked and unchecked.",
   },
   {
-    id: 'P09',
-    task: 'T09',
-    component: 'Checkbox',
-    implementation: 'Defective',
-    description: 'Checkbox remains unchecked because state updates are ignored.',
+    id: "P09",
+    task: "T09",
+    component: "Checkbox",
+    implementation: "Defective",
+    description:
+      "Checkbox remains unchecked because state updates are ignored.",
   },
 ];
 
 function getInitialCase(): CaseId {
-  const params = new URLSearchParams(window.location.search);
-  const requested = params.get('case');
-
-  if (pilotCases.some((item) => item.id === requested)) {
-    return requested as CaseId;
+  if (typeof window === "undefined") {
+    return "P01";
   }
 
-  return 'P01';
+  const requested = new URLSearchParams(
+    window.location.search,
+  ).get("case");
+
+  return (
+    pilotCases.find((item) => item.id === requested)?.id ?? "P01"
+  );
+}
+
+
+async function loadStructuralMetrics(): Promise<StructuralMetrics> {
+  const response = await fetch("/metrics/structural-metrics.json", {
+    cache: "no-store",
+  });
+
+  if (response.status === 404) {
+    throw new Error(
+      "Metrics have not been calculated yet. Run the metrics calculation script."
+    );
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      `Could not load metrics (HTTP ${response.status}).`
+    );
+  }
+
+  const contentType = response.headers.get("content-type") ?? "";
+
+  if (!contentType.includes("application/json")) {
+    throw new Error(
+      "The metrics URL returned HTML instead of JSON. Check that public/metrics/structural-metrics.json exists."
+    );
+  }
+
+  const data: unknown = await response.json();
+
+  if (
+    typeof data !== "object" ||
+    data === null ||
+    !("totalCases" in data) ||
+    !("TP" in data) ||
+    !("FP" in data) ||
+    !("TN" in data) ||
+    !("FN" in data) ||
+    !("precision" in data) ||
+    !("recall" in data) ||
+    !("falsePositiveRate" in data) ||
+    !("falseNegativeRate" in data) ||
+    !("calculatedAt" in data)
+  ) {
+    throw new Error("The generated metrics file has an invalid format.");
+  }
+
+  return data as StructuralMetrics;
+}
+
+
+function formatPercentage(value: number | null | undefined): string {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    return "N/A";
+  }
+
+  return `${(value * 100).toFixed(2)}%`;
 }
 
 function App() {
   const [selectedCase, setSelectedCase] =
     useState<CaseId>(getInitialCase);
 
-  const [filter, setFilter] = useState('All');
-  const [username, setUsername] = useState('');
+  const [filter, setFilter] = useState("All");
+  const [username, setUsername] = useState("");
   const [checked, setChecked] = useState(false);
-  const [buttonMessage, setButtonMessage] = useState('');
+  const [buttonMessage, setButtonMessage] = useState("");
+
+  const [metricsState, setMetricsState] = useState<MetricsState>({
+    data: null,
+    loading: true,
+    error: null,
+  });
 
   const selected = pilotCases.find(
     (item) => item.id === selectedCase,
   )!;
 
   const filteredCases =
-    filter === 'All'
+    filter === "All"
       ? pilotCases
-      : pilotCases.filter(
-          (item) => item.component === filter,
-        );
+      : pilotCases.filter((item) => item.component === filter);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    loadStructuralMetrics()
+      .then((data) => {
+        if (!cancelled) {
+          setMetricsState({
+            data,
+            loading: false,
+            error: null,
+          });
+        }
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) {
+          setMetricsState({
+            data: null,
+            loading: false,
+            error:
+              error instanceof Error
+                ? error.message
+                : "Unable to load structural metrics.",
+          });
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   function selectCase(id: CaseId) {
     setSelectedCase(id);
-    setUsername('');
+    setUsername("");
     setChecked(false);
-    setButtonMessage('');
+    setButtonMessage("");
 
     const url = new URL(window.location.href);
-    url.searchParams.set('case', id);
-    window.history.replaceState({}, '', url);
+    url.searchParams.set("case", id);
+    window.history.replaceState({}, "", url);
   }
 
   function renderControl() {
     switch (selectedCase) {
-      // P01: IBM Carbon Button, functioning interaction.
-      case 'P01':
+      case "P01":
         return (
-          <Button onClick={() => setButtonMessage('Button clicked!')}>
+          <Button
+            onClick={() => setButtonMessage("Button clicked!")}
+          >
             Submit
           </Button>
         );
 
-      // P02: Native button, functioning interaction.
-      case 'P02':
+      case "P02":
         return (
           <button
             type="button"
-            onClick={() => setButtonMessage('Button clicked!')}
+            onClick={() => setButtonMessage("Button clicked!")}
           >
             Submit
           </button>
         );
 
-      // P03: Negative control; no click handler.
-      case 'P03':
-        return (
-          <button type="button">
-            Submit
-          </button>
-        );
+      case "P03":
+        return <button type="button">Submit</button>;
 
-      // P04: IBM Carbon TextInput.
-      case 'P04':
+      case "P04":
         return (
           <TextInput
             id="pilot-username"
@@ -178,8 +295,7 @@ function App() {
           />
         );
 
-      // P05: Native input, functioning value updates.
-      case 'P05':
+      case "P05":
         return (
           <div className="native-field">
             <label htmlFor="pilot-username">Username</label>
@@ -193,8 +309,7 @@ function App() {
           </div>
         );
 
-      // P06: Negative control; input value is not updated.
-      case 'P06':
+      case "P06":
         return (
           <div className="native-field">
             <label htmlFor="pilot-username">Username</label>
@@ -204,14 +319,13 @@ function App() {
               placeholder="Enter your username"
               value={username}
               onChange={() => {
-                // Intentionally defective for the experiment.
+                // Intentionally defective negative control.
               }}
             />
           </div>
         );
 
-      // P07: IBM Carbon Checkbox.
-      case 'P07':
+      case "P07":
         return (
           <Checkbox
             id="pilot-checkbox"
@@ -221,8 +335,7 @@ function App() {
           />
         );
 
-      // P08: Native checkbox, functioning state updates.
-      case 'P08':
+      case "P08":
         return (
           <div className="native-checkbox">
             <input
@@ -237,8 +350,7 @@ function App() {
           </div>
         );
 
-      // P09: Negative control; checked state never changes.
-      case 'P09':
+      case "P09":
         return (
           <div className="native-checkbox">
             <input
@@ -246,7 +358,7 @@ function App() {
               type="checkbox"
               checked={false}
               onChange={() => {
-                // Intentionally defective for the experiment.
+                // Intentionally defective negative control.
               }}
             />
             <label htmlFor="pilot-checkbox">
@@ -266,8 +378,8 @@ function App() {
           </p>
           <h1>Design-System Compliance Evaluation</h1>
           <p className="subtitle">
-            Evaluating structural compliance and functional equivalence
-            in AI-generated frontend code.
+            Evaluating structural compliance and functional equivalence in
+            AI-generated frontend code.
           </p>
         </div>
 
@@ -277,7 +389,7 @@ function App() {
       <section className="summary-grid" aria-label="Pilot summary">
         <Tile className="summary-card">
           <span className="summary-label">Pilot cases</span>
-          <strong>9</strong>
+          <strong>{pilotCases.length}</strong>
           <span className="muted">P01–P09</span>
         </Tile>
 
@@ -322,23 +434,21 @@ function App() {
                 type="button"
                 key={item.id}
                 className={`case-row ${
-                  selectedCase === item.id ? 'selected' : ''
+                  selectedCase === item.id ? "selected" : ""
                 }`}
                 aria-pressed={selectedCase === item.id}
                 onClick={() => selectCase(item.id)}
               >
                 <span className="case-id">{item.id}</span>
-                <span className="case-component">
-                  {item.component}
-                </span>
+                <span className="case-component">{item.component}</span>
                 <span className="case-result">
                   <Tag
                     type={
-                      item.implementation === 'Defective'
-                        ? 'red'
-                        : item.implementation === 'Carbon'
-                          ? 'blue'
-                          : 'cool-gray'
+                      item.implementation === "Defective"
+                        ? "red"
+                        : item.implementation === "Carbon"
+                          ? "blue"
+                          : "cool-gray"
                     }
                   >
                     {item.implementation}
@@ -354,7 +464,7 @@ function App() {
 
           <h2>
             <span data-testid="pilot-case">{selected.id}</span>
-            {' · '}
+            {" · "}
             {selected.component}
           </h2>
 
@@ -369,11 +479,11 @@ function App() {
             <span>Implementation</span>
             <Tag
               type={
-                selected.implementation === 'Defective'
-                  ? 'red'
-                  : selected.implementation === 'Carbon'
-                    ? 'blue'
-                    : 'cool-gray'
+                selected.implementation === "Defective"
+                  ? "red"
+                  : selected.implementation === "Carbon"
+                    ? "blue"
+                    : "cool-gray"
               }
             >
               {selected.implementation}
@@ -383,10 +493,9 @@ function App() {
           <div className="research-note">
             <strong>Research focus</strong>
             <p>
-              Structural compliance and functional equivalence are
-              separate evaluation dimensions. A native HTML control
-              may behave correctly while violating a requirement to
-              use an IBM Carbon component.
+              Structural compliance and functional equivalence are separate
+              evaluation dimensions. A native HTML control may behave correctly
+              while violating a requirement to use an IBM Carbon component.
             </p>
           </div>
         </Tile>
@@ -402,12 +511,10 @@ function App() {
           <div className="preview-form">
             {renderControl()}
 
-            {buttonMessage && (
-              <p role="status">{buttonMessage}</p>
-            )}
+            {buttonMessage && <p role="status">{buttonMessage}</p>}
           </div>
 
-          {selected.implementation === 'Defective' && (
+          {selected.implementation === "Defective" && (
             <InlineNotification
               kind="warning"
               lowContrast
@@ -421,8 +528,8 @@ function App() {
         <Tile className="panel">
           <h2>Evaluation protocol</h2>
           <p className="muted">
-            The pilot checks component structure and interaction
-            behavior independently.
+            The pilot checks component structure and interaction behavior
+            independently.
           </p>
 
           <div className="detail-item">
@@ -436,13 +543,92 @@ function App() {
           </div>
 
           <div className="research-note">
-            <strong>Metrics</strong>
+            <strong>Structural evaluation metrics</strong>
             <p>
-              Calculate precision, recall, false-positive rate, and
-              false-negative rate from verified ground-truth labels
-              and evaluator predictions. Metrics are intentionally
-              not hardcoded in this interface.
+              Results are loaded from the latest generated metrics file.
             </p>
+
+            {metricsState.loading && (
+              <p role="status">Loading structural metrics...</p>
+            )}
+
+            {!metricsState.loading && metricsState.error && (
+              <InlineNotification
+                kind="info"
+                lowContrast
+                hideCloseButton
+                title="Metrics not available"
+                subtitle={`${metricsState.error} Run: npx tsx scripts/calculate-ground-truth-metrics.ts`}
+              />
+            )}
+
+            {!metricsState.loading && metricsState.data && (
+              <>
+                <div className="detail-item">
+                  <span>Pilot cases</span>
+                  <strong>{metricsState.data.totalCases}</strong>
+                </div>
+
+                <div className="detail-item">
+                  <span>True Positives (TP)</span>
+                  <strong>{metricsState.data.TP}</strong>
+                </div>
+
+                <div className="detail-item">
+                  <span>False Positives (FP)</span>
+                  <strong>{metricsState.data.FP}</strong>
+                </div>
+
+                <div className="detail-item">
+                  <span>True Negatives (TN)</span>
+                  <strong>{metricsState.data.TN}</strong>
+                </div>
+
+                <div className="detail-item">
+                  <span>False Negatives (FN)</span>
+                  <strong>{metricsState.data.FN}</strong>
+                </div>
+
+                <div className="detail-item">
+                  <span>Precision</span>
+                  <strong>
+                    {formatPercentage(metricsState.data.precision)}
+                  </strong>
+                </div>
+
+                <div className="detail-item">
+                  <span>Recall</span>
+                  <strong>
+                    {formatPercentage(metricsState.data.recall)}
+                  </strong>
+                </div>
+
+                <div className="detail-item">
+                  <span>False-positive rate</span>
+                  <strong>
+                    {formatPercentage(
+                      metricsState.data.falsePositiveRate,
+                    )}
+                  </strong>
+                </div>
+
+                <div className="detail-item">
+                  <span>False-negative rate</span>
+                  <strong>
+                    {formatPercentage(
+                      metricsState.data.falseNegativeRate,
+                    )}
+                  </strong>
+                </div>
+
+                <p className="muted">
+                  Last calculated:{" "}
+                  {new Date(
+                    metricsState.data.calculatedAt,
+                  ).toLocaleString()}
+                </p>
+              </>
+            )}
           </div>
         </Tile>
       </section>

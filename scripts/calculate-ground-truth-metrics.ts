@@ -1,10 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const RESULTS_PATH = path.resolve(
-  "src/docs/pilot/pilot-results.md",
+const RESULTS_PATH = path.resolve("src/docs/pilot/pilot-results.md");
+const METRICS_OUTPUT_PATH = path.resolve(
+  "src/docs/pilot/generated/structural-metrics.json"
 );
-
 const auditOnly = process.argv.slice(2).includes("--audit");
 
 type Label = "Compliant" | "Violation";
@@ -27,9 +27,7 @@ function splitMarkdownRow(row: string): string[] {
   let backtickCount = 0;
 
   const start = trimmed.startsWith("|") ? 1 : 0;
-  const end = trimmed.endsWith("|")
-    ? trimmed.length - 1
-    : trimmed.length;
+  const end = trimmed.endsWith("|") ? trimmed.length - 1 : trimmed.length;
 
   for (let i = start; i < end; i++) {
     const char = trimmed[i];
@@ -118,7 +116,7 @@ function readCases(): CaseRow[] {
   if (!fs.existsSync(RESULTS_PATH)) {
     throw new Error(
       `Results file not found: ${RESULTS_PATH}. ` +
-        "Run this script from the carbon-thesis project root.",
+        "Run this script from the carbon-thesis project root."
     );
   }
 
@@ -139,7 +137,7 @@ function readCases(): CaseRow[] {
     const normalized = cells.map(normalizeHeader);
 
     const foundCase = normalized.findIndex((cell) =>
-      ["case", "case id", "pilot case", "pilot id", "id"].includes(cell),
+      ["case", "case id", "pilot case", "pilot id", "id"].includes(cell)
     );
 
     const foundTruth = normalized.findIndex((cell) =>
@@ -149,7 +147,7 @@ function readCases(): CaseRow[] {
         "ground truth label",
         "manual ground truth",
         "structural ground truth",
-      ].includes(cell),
+      ].includes(cell)
     );
 
     const foundPrediction = normalized.findIndex((cell) =>
@@ -159,14 +157,10 @@ function readCases(): CaseRow[] {
         "prediction",
         "evaluator prediction",
         "predicted label",
-      ].includes(cell),
+      ].includes(cell)
     );
 
-    if (
-      foundCase >= 0 &&
-      foundTruth >= 0 &&
-      foundPrediction >= 0
-    ) {
+    if (foundCase >= 0 && foundTruth >= 0 && foundPrediction >= 0) {
       headerIndex = i;
       headers = normalized;
       caseIndex = foundCase;
@@ -180,7 +174,7 @@ function readCases(): CaseRow[] {
     throw new Error(
       `Could not find the expected pilot-results table in ${RESULTS_PATH}. ` +
         "Expected Case, Ground-truth structural label, and " +
-        "Structural-only prediction columns.",
+        "Structural-only prediction columns."
     );
   }
 
@@ -207,7 +201,7 @@ function readCases(): CaseRow[] {
     if (cells.length !== headers.length) {
       throw new Error(
         `Malformed pilot-results row (${id}): expected ` +
-          `${headers.length} cells, got ${cells.length}.`,
+          `${headers.length} cells, got ${cells.length}.`
       );
     }
 
@@ -219,18 +213,14 @@ function readCases(): CaseRow[] {
   }
 
   if (cases.length === 0) {
-    throw new Error(
-      `No pilot cases found in ${RESULTS_PATH}.`,
-    );
+    throw new Error(`No pilot cases found in ${RESULTS_PATH}.`);
   }
 
   const seen = new Set<string>();
 
   for (const item of cases) {
     if (seen.has(item.id)) {
-      throw new Error(
-        `Duplicate case ID "${item.id}" in ${RESULTS_PATH}.`,
-      );
+      throw new Error(`Duplicate case ID "${item.id}" in ${RESULTS_PATH}.`);
     }
 
     seen.add(item.id);
@@ -255,12 +245,9 @@ function normalizeLabel(value: string): Label | null {
     .trim();
 
   if (
-    [
-      "compliant",
-      "compliance",
-      "non violation",
-      "no violation",
-    ].includes(normalized)
+    ["compliant", "compliance", "non violation", "no violation"].includes(
+      normalized
+    )
   ) {
     return "Compliant";
   }
@@ -281,9 +268,7 @@ function normalizeLabel(value: string): Label | null {
   return null;
 }
 
-function calculateMetrics(
-  cases: Array<{ truth: Label; prediction: Label }>,
-) {
+function calculateMetrics(cases: Array<{ truth: Label; prediction: Label }>) {
   let tp = 0;
   let fp = 0;
   let tn = 0;
@@ -319,13 +304,9 @@ function calculateMetrics(
   };
 }
 
-function printMetrics(
-  metrics: ReturnType<typeof calculateMetrics>,
-): void {
+function printMetrics(metrics: ReturnType<typeof calculateMetrics>): void {
   const percentage = (value: number | null) =>
-    value === null
-      ? "N/A (zero denominator)"
-      : `${(value * 100).toFixed(2)}%`;
+    value === null ? "N/A (zero denominator)" : `${(value * 100).toFixed(2)}%`;
 
   console.log(`TP: ${metrics.TP}`);
   console.log(`FP: ${metrics.FP}`);
@@ -333,13 +314,10 @@ function printMetrics(
   console.log(`FN: ${metrics.FN}`);
   console.log(`Precision: ${percentage(metrics.precision)}`);
   console.log(`Recall: ${percentage(metrics.recall)}`);
-  console.log(
-    `False-positive rate: ${percentage(metrics.falsePositiveRate)}`,
-  );
-  console.log(
-    `False-negative rate: ${percentage(metrics.falseNegativeRate)}`,
-  );
+  console.log(`False-positive rate: ${percentage(metrics.falsePositiveRate)}`);
+  console.log(`False-negative rate: ${percentage(metrics.falseNegativeRate)}`);
 }
+
 
 function main(): void {
   const cases = readCases();
@@ -387,11 +365,35 @@ function main(): void {
     prediction: normalizeLabel(item.prediction)!,
   }));
 
+  const metrics = calculateMetrics(validCases);
+
+  const output = {
+    totalCases: cases.length,
+    resolvedCases: validCases.length,
+    unresolvedCases: 0,
+    positiveClass: "Violation",
+    ...metrics,
+    calculatedAt: new Date().toISOString(),
+  };
+
+  fs.mkdirSync(path.dirname(METRICS_OUTPUT_PATH), {
+    recursive: true,
+  });
+
+  fs.writeFileSync(
+    METRICS_OUTPUT_PATH,
+    JSON.stringify(output, null, 2) + "\n",
+    "utf8",
+  );
+
   console.log(
     "\nStructural evaluator metrics (positive class = Violation):",
   );
 
-  printMetrics(calculateMetrics(validCases));
+  printMetrics(metrics);
+
+  console.log(`\nMetrics JSON updated: ${METRICS_OUTPUT_PATH}`);
 }
 
 main();
+
