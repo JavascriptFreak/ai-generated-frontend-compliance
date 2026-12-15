@@ -925,8 +925,6 @@ test('P09 / T09 — incorrect Checkbox state behaviour is detected', async ({
 });
 
 ```
-
-
 **Reviewer decision:**
 - Final structural label: Pending
 - Final functional label: Pending

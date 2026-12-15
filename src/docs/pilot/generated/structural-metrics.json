@@ -2,6 +2,7 @@
   "totalCases": 9,
   "resolvedCases": 9,
   "unresolvedCases": 0,
+  "excludedCases": 0,
   "positiveClass": "Violation",
   "TP": 4,
   "FP": 2,
@@ -11,5 +12,5 @@
   "recall": 1,
   "falsePositiveRate": 0.4,
   "falseNegativeRate": 0,
-  "calculatedAt": "2026-12-15T14:23:08.996Z"
+  "calculatedAt": "2026-12-15T14:40:50.019Z"
 }

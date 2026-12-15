@@ -108,6 +108,8 @@ interface TableLocation {
   reasonIndex: number;
   structuralPredictionIndex: number;
   functionalPredictionIndex: number;
+  structuralGroundTruthIndex: number;
+  functionalGroundTruthIndex: number;
 }
 
 function normalize(value: string): string {
@@ -239,15 +241,23 @@ function locateTable(lines: string[]): TableLocation {
     const functionalPredictionIndex = normalizedHeaders.findIndex(
       (header) => header === "functional-aware prediction",
     );
+    const structuralGroundTruthIndex = normalizedHeaders.findIndex(
+      (header) => header.includes("ground-truth structural label"),
+    );
+    const functionalGroundTruthIndex = normalizedHeaders.findIndex(
+      (header) => header.includes("ground-truth functional equivalence"),
+    );
 
-    // Require both prediction columns as well as browser evidence columns.
+    // Require prediction, ground-truth, and browser-evidence columns.
     if (
       caseIndex < 0 ||
       outcomeIndex < 0 ||
       evidenceIndex < 0 ||
       reasonIndex < 0 ||
       structuralPredictionIndex < 0 ||
-      functionalPredictionIndex < 0
+      functionalPredictionIndex < 0 ||
+      structuralGroundTruthIndex < 0 ||
+      functionalGroundTruthIndex < 0
     ) {
       continue;
     }
@@ -290,6 +300,8 @@ function locateTable(lines: string[]): TableLocation {
       reasonIndex,
       structuralPredictionIndex,
       functionalPredictionIndex,
+      structuralGroundTruthIndex,
+      functionalGroundTruthIndex,
     };
   }
 
@@ -798,6 +810,109 @@ function updateMarkdown(
   ].join("\n");
 }
 
+function isResolvedStructuralGroundTruth(value: string): boolean {
+  const normalized = value.trim().toLowerCase().replace(/[_-]+/g, " ");
+  return ["compliant", "violation", "non compliant", "noncompliant", "not compliant"].includes(normalized);
+}
+
+function isResolvedFunctionalGroundTruth(value: string): boolean {
+  const normalized = value.trim().toLowerCase().replace(/[_-]+/g, " ");
+  return [
+    "equivalent",
+    "not equivalent",
+    "functionally equivalent",
+    "functionally not equivalent",
+    "non equivalent",
+    "not functionally equivalent",
+  ].includes(normalized);
+}
+
+function updateExperimentStatus(
+  markdown: string,
+  results: Map<string, CaseResult>,
+  structuralPredictions: Map<string, StructuralPrediction>,
+  functionalPredictions: Map<string, FunctionalPrediction>,
+): string {
+  const lines = markdown.split(/\r?\n/);
+  const table = locateTable(lines);
+  let structuralGroundTruthCount = 0;
+  let functionalGroundTruthCount = 0;
+  let evidenceCount = 0;
+  let structuralPredictionCount = 0;
+  let functionalPredictionCount = 0;
+  for (let i = table.separatorIndex + 1; i < table.endIndex; i++) {
+    const cells = splitMarkdownRow(lines[i]);
+    if (cells.length !== table.headers.length) continue;
+    const id = extractCaseId(cells[table.caseIndex]);
+    if (!id) continue;
+    if (isResolvedStructuralGroundTruth(cells[table.structuralGroundTruthIndex])) {
+      structuralGroundTruthCount++;
+    }
+    if (isResolvedFunctionalGroundTruth(cells[table.functionalGroundTruthIndex])) {
+      functionalGroundTruthCount++;
+    }
+    if (results.get(id)?.evidence && results.get(id)?.outcome !== "NOT RUN") {
+      evidenceCount++;
+    }
+    if (structuralPredictions.has(id) && structuralPredictions.get(id) !== "Pending") {
+      structuralPredictionCount++;
+    }
+    if (functionalPredictions.has(id) && functionalPredictions.get(id) !== "Pending") {
+      functionalPredictionCount++;
+    }
+  }
+
+  const total = 9;
+  const browserRecorded = [...results.values()].filter((r) => r.outcome !== "NOT RUN").length;
+  const groundTruthStatus = (count: number) => count === total
+    ? `Complete (${count}/${total} cases)`
+    : `In progress (${count}/${total} cases resolved)`;
+  const predictionStatus = (count: number) => count === total
+    ? `Complete (${count}/${total} cases)`
+    : `In progress (${count}/${total} cases have predictions)`;
+  const browserStatus = browserRecorded === total
+    ? `Recorded for all ${total} cases`
+    : `Recorded for ${browserRecorded}/${total} cases; remaining cases are not run or lack usable results`;
+  const evidenceStatus = evidenceCount === total
+    ? `Recorded for all ${total} executed cases`
+    : `Recorded for ${evidenceCount}/${total} cases with executed tests`;
+
+  const replacement = [
+    "## 2. Experiment Status",
+    "",
+    "The status below is refreshed from the current results table, generated evaluator predictions, and Playwright report. Ground-truth labels are read from the document and are not changed by this script.",
+    "",
+    "| Item | Status |",
+    "|---|---|",
+    `| Initial pilot scope | ${total} cases (P01–P09) |`,
+    `| Manual ground-truth structural labels | ${groundTruthStatus(structuralGroundTruthCount)} |`,
+    `| Manual ground-truth functional-equivalence labels | ${groundTruthStatus(functionalGroundTruthCount)} |`,
+    `| Structural-only predictions | ${predictionStatus(structuralPredictionCount)} |`,
+    `| Functional-aware predictions | ${predictionStatus(functionalPredictionCount)} |`,
+    `| Playwright browser tests | ${browserStatus} |`,
+    `| Evidence collection | ${evidenceStatus} |`,
+    "| Confusion matrices and metrics | Recalculate with the dedicated metrics script after predictions or ground-truth labels change |",
+    "",
+    "Browser-test outcomes are recorded separately from design-system compliance classifications. A passing browser test does not establish structural compliance, and a failed or inconclusive test does not automatically establish a design-system violation.",
+    "",
+  ];
+
+  const headingIndex = lines.findIndex((line) => /^## 2\. Experiment Status\s*$/.test(line.trim()));
+  if (headingIndex < 0) {
+    throw new Error('Could not find "## 2. Experiment Status". No changes made.');
+  }
+  let nextHeadingIndex = headingIndex + 1;
+  while (nextHeadingIndex < lines.length && !/^##\s+/.test(lines[nextHeadingIndex])) {
+    nextHeadingIndex++;
+  }
+
+  return [
+    ...lines.slice(0, headingIndex),
+    ...replacement,
+    ...lines.slice(nextHeadingIndex),
+  ].join("\n");
+}
+
 function main(): void {
   if (!fs.existsSync(RESULTS_MD)) {
     throw new Error(`Missing results document: ${RESULTS_MD}`);
@@ -810,8 +925,14 @@ function main(): void {
     loadPredictions<StructuralPrediction>(STRUCTURAL_PREDICTIONS_JSON, "structural");
   const functionalPredictions =
     loadPredictions<FunctionalPrediction>(FUNCTIONAL_PREDICTIONS_JSON, "functional");
-  const updated = updateMarkdown(
+  const updatedTable = updateMarkdown(
     original,
+    results,
+    structuralPredictions,
+    functionalPredictions,
+  );
+  const updated = updateExperimentStatus(
+    updatedTable,
     results,
     structuralPredictions,
     functionalPredictions,
@@ -845,7 +966,7 @@ function main(): void {
   }
 
   console.log(
-    "\nGround-truth labels were preserved; predictions and browser outcomes were updated from generated evidence.",
+    "\nGround-truth labels were preserved; predictions, browser outcomes, and Section 2 experiment status were updated from current evidence.",
   );
   console.log(
     "Note: Browser-test outcomes do not establish design-system compliance.",

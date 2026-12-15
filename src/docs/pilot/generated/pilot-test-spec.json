@@ -2,7 +2,7 @@
   "schemaVersion": "1.0.0",
   "experiment": "carbon-design-system-compliance-pilot",
   "generationStatus": "draft",
-  "generatedAt": "2026-12-15T11:51:06.712Z",
+  "generatedAt": "2026-12-15T15:10:39.144Z",
   "sources": [
     "src/docs/pilot/pilot-task-catalog.md",
     "src/docs/pilot/ground-truth-examples.md",
@@ -19,7 +19,7 @@
       "route": null,
       "implementationPath": "src/App.tsx",
       "expected": {
-        "label": "setButtonMessage('Button clicked!')}> Submit",
+        "label": "setButtonMessage(\"Button clicked!\")} > Submit",
         "expectedText": null,
         "placeholder": null,
         "inputValue": null,
@@ -58,7 +58,7 @@
       "route": null,
       "implementationPath": "src/App.tsx",
       "expected": {
-        "label": "setButtonMessage('Button clicked!')}> Submit",
+        "label": "setButtonMessage(\"Button clicked!\")} > Submit",
         "expectedText": null,
         "placeholder": null,
         "inputValue": null,
@@ -96,7 +96,7 @@
       "route": null,
       "implementationPath": "src/App.tsx",
       "expected": {
-        "label": "setButtonMessage('Button clicked!')}> Submit",
+        "label": "setButtonMessage(\"Button clicked!\")} > Submit",
         "expectedText": null,
         "placeholder": null,
         "inputValue": null,

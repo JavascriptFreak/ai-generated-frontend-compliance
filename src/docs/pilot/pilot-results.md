@@ -13,19 +13,20 @@ The pilot includes nine cases, P01–P09. Results must be based on independently
 
 ## 2. Experiment Status
 
-**Overall status:** Pending execution and verification.
+The status below is refreshed from the current results table, generated evaluator predictions, and Playwright report. Ground-truth labels are read from the document and are not changed by this script.
 
 | Item | Status |
 |---|---|
 | Initial pilot scope | 9 cases (P01–P09) |
-| Manual ground-truth labels | Pending verification |
-| Structural-only predictions | Pending execution |
-| Functional-aware predictions | Pending execution |
-| Playwright browser tests | Pending successful execution |
-| Evidence collection | Pending |
-| Confusion matrices and metrics | Not yet calculated |
+| Manual ground-truth structural labels | Complete (9/9 cases) |
+| Manual ground-truth functional-equivalence labels | Complete (9/9 cases) |
+| Structural-only predictions | Complete (9/9 cases) |
+| Functional-aware predictions | In progress (6/9 cases have predictions) |
+| Playwright browser tests | Recorded for all 9 cases |
+| Evidence collection | Recorded for all 9 executed cases |
+| Confusion matrices and metrics | Recalculate with the dedicated metrics script after predictions or ground-truth labels change |
 
-A failed or inconclusive browser test must not automatically be classified as a design-system violation. Browser-test outcomes and design-system classifications are recorded separately.
+Browser-test outcomes are recorded separately from design-system compliance classifications. A passing browser test does not establish structural compliance, and a failed or inconclusive test does not automatically establish a design-system violation.
 
 ## 3. Results Table
 
@@ -122,44 +123,54 @@ If a denominator is zero, report the corresponding metric as `N/A`; do not subst
 
 ## 6. Metric Results
 
-Keep this section unpopulated until predictions and ground-truth labels are available.
+Metrics are calculated from resolved ground-truth labels and usable predictions.
 
-| Metric | Structural-only baseline | Functional-aware approach |
-|---|---:|---:|
-| Eligible cases | Not calculated | Not calculated |
-| Excluded or uncertain cases | Not calculated | Not calculated |
-| TP | Not calculated | Not calculated |
-| FP | Not calculated | Not calculated |
-| TN | Not calculated | Not calculated |
-| FN | Not calculated | Not calculated |
-| Precision | Not calculated | Not calculated |
-| Recall | Not calculated | Not calculated |
-| FPR | Not calculated | Not calculated |
-| FNR | Not calculated | Not calculated |
+### Structural-only baseline
 
+- Eligible cases: 9
+- Excluded or uncertain cases: 0
+
+| Metric | Result |
+|---|---:|
+| TP | 4 |
+| FP | 2 |
+| TN | 3 |
+| FN | 0 |
+| Precision | 66.67% |
+| Recall | 100.00% |
+| FPR | 40.00% |
+| FNR | 0.00% |
+
+### Functional-aware approach
+
+- Eligible cases: 6
+- Excluded or uncertain cases: 3
+
+| Metric | Result |
+|---|---:|
+| TP | 3 |
+| FP | 0 |
+| TN | 3 |
+| FN | 0 |
+| Precision | 100.00% |
+| Recall | 100.00% |
+| FPR | 0.00% |
+| FNR | 0.00% |
+
+The functional-aware binary calculation uses the structural ground-truth target. Equivalent alternatives are mapped to Compliant according to the declared evaluator rules.
 ## 7. Comparison and Interpretation
 
-After completing the experiment, document:
+- Structural-only false positives: 2
+- Functional-aware false positives: 0
+- Absolute FPR difference (baseline − functional-aware): 40.00%
+- Structural-only recall: 100.00%
+- Functional-aware recall: 100.00%
 
-1. Whether functional-aware evaluation reduced false-positive detections compared with structural-only evaluation.
-2. The absolute difference in false positives and false-positive rate.
-3. Whether recall decreased, remained stable, or improved.
-4. The number of cases excluded because of missing ground truth, uncertain predictions, or unusable evidence.
-5. Whether the browser tests confirmed the expected UI behaviour for each included case.
-6. Any failures, limitations, or alternative explanations that affect interpretation.
+The functional-aware approach has a lower observed FPR on its eligible cases.
 
-Report the absolute FPR difference as:
+Check that both evaluators use comparable eligible cases before interpreting differences.
 
-\[
-\Delta\mathrm{FPR}
-=\mathrm{FPR}_{\mathrm{baseline}}
--\mathrm{FPR}_{\mathrm{functional-aware}}
-\]
-
-A positive value indicates a lower false-positive rate for the functional-aware approach, provided both rates use comparable eligible cases.
-
-Because this is an initial nine-case pilot, interpret results as preliminary evidence. Do not claim statistical significance or generalisability from the pilot alone.
-
+Interpret these results as preliminary because the pilot contains only nine cases.
 ## 8. Completion Criteria
 
 The results document is ready for analysis when:
@@ -176,4 +187,5 @@ The results document is ready for analysis when:
 - [ ] The comparison is interpreted against the research question.
 
 **Current conclusion:** No empirical conclusion can yet be drawn about whether functional-aware evaluation reduces false-positive detections. The results remain pending until the required labels, predictions, and test evidence have been established.
+
 

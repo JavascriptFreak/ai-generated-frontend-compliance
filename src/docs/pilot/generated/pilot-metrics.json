@@ -1,0 +1,35 @@
+{
+  "totalCases": 9,
+  "structural": {
+    "eligibleCases": 9,
+    "excludedCases": 0,
+    "positiveClass": "Violation",
+    "TP": 4,
+    "FP": 2,
+    "TN": 3,
+    "FN": 0,
+    "precision": 0.6666666666666666,
+    "recall": 1,
+    "falsePositiveRate": 0.4,
+    "falseNegativeRate": 0
+  },
+  "functionalAware": {
+    "eligibleCases": 6,
+    "excludedCases": 3,
+    "positiveClass": "Violation",
+    "TP": 3,
+    "FP": 0,
+    "TN": 3,
+    "FN": 0,
+    "precision": 1,
+    "recall": 1,
+    "falsePositiveRate": 0,
+    "falseNegativeRate": 0
+  },
+  "unresolvedEvaluations": [
+    "P03: functional-aware evaluation unresolved (truth=\"noncompliant\", prediction=\"Pending\")",
+    "P06: functional-aware evaluation unresolved (truth=\"Compliant\", prediction=\"Pending\")",
+    "P09: functional-aware evaluation unresolved (truth=\"Compliant\", prediction=\"Pending\")"
+  ],
+  "calculatedAt": "2026-12-15T15:10:56.799Z"
+}
